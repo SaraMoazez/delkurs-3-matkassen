@@ -8,3 +8,6 @@ testdata/*.json
 .claude/settings.local.json
 matning/korningar/
 .arbetskopior/
+
+# Protected production data
+prod-utdrag/
