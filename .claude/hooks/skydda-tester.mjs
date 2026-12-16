@@ -8,6 +8,7 @@
 
 import { existsSync, realpathSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import process from 'node:process';
 
 function blockera(meddelande) {
   process.stderr.write(meddelande + '\n');

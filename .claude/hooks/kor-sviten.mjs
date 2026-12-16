@@ -8,6 +8,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import process from 'node:process';
 
 const MAX_TECKEN = 8000;
 
