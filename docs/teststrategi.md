@@ -134,8 +134,8 @@ US2-R14 har inget testfall. Se avsnitt 4.
 | US2-T11 | US2-R1 | Enhet | 1 vegokasse och `VALKOMMEN20`, kundens första beställning | Delsumma 549,00 kr, rabatt 109,80 kr, frakt 59,00 kr, att betala 498,20 kr, varav moms 53,38 kr | Momsen (12/112) räknas i `pris.ts` utan beroenden. Exakta öresbelopp prövas billigast och tydligast på enhetsnivå. Rabatten räknas i samma kedja. |
 | US3-T25 | US3-R2 | Enhet | Namn `Anna Svensson`, postnummer `11455` | Etiketten blir `A. SVENSSON, 11455` | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
 | US3-T26 | US3-R2 | Enhet | Namn `Åsa Öberg`, postnummer `12630` | Etiketten blir `Å. ÖBERG, 12630` | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
-| US3-T28 | US3-R2 | Enhet | Namn `Cher` (ett ord), postnummer `11455` | **OSÄKER** (SF29). Etiketten får i alla fall inte krascha. | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
-| US3-T29 | US3-R2 | Enhet | Namn `Anna af Klint` | **OSÄKER** (SF29): `A. KLINT` eller `A. AF KLINT`? | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
+| US3-T28 | US3-R2 | Enhet | Namn `Cher` (ett ord), postnummer `11455` | Etiketten blir `CHER, 11455` och kraschar inte. **Vårt antagande** (SF29), inte ett krav. | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
+| US3-T29 | US3-R2 | Enhet | Namn `Anna af Klint`, postnummer `11455` | Etiketten blir `A. KLINT, 11455`. **Vårt antagande** (SF29), inte ett krav. | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
 | US3-T24 | US3-R7 | Integration (preliminär, SF13, SF31) | `GET /kunder/{id}` utan inloggning, för en kund med allergier | **OSÄKER** (SF13, SF31). Enligt AK5 ska allergierna bara användas för packningen. | Gäller vad `GET /kunder/{id}` lämnar ut utan inloggning, och det syns bara i HTTP-svaret. Preliminär: SF13 och SF31. |
 | US4-T4 | US4-R1 | Enhet | Avbokning söndag 8 nov 23.58.59 | 200, status `AVBOKAD`, beloppet betalas tillbaka | Samma regel som US1-T7–T11 (G1). Testas en gång på enhetsnivå med inskickad klocka. En fejkad betaltjänst gör att status och återbetalning kan kontrolleras. |
 | US4-T5 | US4-R1 | Enhet | Avbokning söndag 8 nov 23.59.00 | **OSÄKER** (SF2). Resultatet bestäms inte förrän SF2 är besvarad. | Samma regel som US1-T7–T11 (G1). Testas en gång på enhetsnivå med inskickad klocka. En fejkad betaltjänst gör att status och återbetalning kan kontrolleras. |
@@ -176,12 +176,41 @@ Den 16 december 2026 implementerades följande testfall. Alla är gröna.
 | `tests/enhet/leverans.test.ts` | Bryttiden (G1): US1-T7/US4-T4, US1-T9/US4-T7, US1-T10/US4-T8 och US1-T11/US4-T9. Varje test täcker regeln för både beställning och avbokning. |
 | `tests/enhet/pris.test.ts` | Moms: US2-T9, US2-T10 och US2-T11. Frakt: US2-T5 och US2-T6. |
 | `tests/integration/kontrakt.test.ts` | Integrationsdelen av US3-T15: `POST /kunder` med postnummer `20000` ger 400 `UTANFOR_LEVERANSOMRADE`. Implementerad den 16 december 2026, grön. |
+| `tests/enhet/testdata-datadrivet.test.ts` | Datadrivet test för US3-R2 med flera, US-1, US-2 och US-3. Det skapar sin egen syntetiska data med `generera()` (seed `20261216`) och läser inga filer. 6 skrivna tester ger 489 testfall: registrering och etikett för 200 kunder, pris, rabatt, frakt och felkoder för 285 beställningar, plocklistan per vecka och tre kontroller av själva datan. Facit kommer ur kraven, inte ur koden. Implementerat den 16 december 2026, grönt. |
 
 **Delvis täckta.** US4-T4 och US4-T7 förväntar sig också att avbokningen ger rätt status och återbetalning. Det kontrolleras inte, eftersom testerna bara prövar själva bryttidsregeln. US3-T15 är bara implementerat på integrationsnivå. Enhetsdelen saknas.
+
+**Delvis täckta av det datadrivna testet.** US3-T28 kontrolleras bara så långt att etiketten inte kraschar. Det antagna formatet `CHER, 11455` kontrolleras inte. US3-T29 täcks inte, eftersom generatorn medvetet bara skapar efternamn med ett ord. Båda behöver egna enhetstester med de förväntade resultaten i tabellen ovan.
+
+**Tillägg 16 december 2026 kl. 16:06: egna tester för US3-T28 och US3-T29.** Stycket ovan beskriver läget innan testerna fanns och står kvar som historik. Båda testfallen har nu egna enhetstester i `tests/enhet/etikett-antagande.test.ts`, och båda var gröna från början. Implementationen behövde inte ändras.
+
+| Testfall | Indata | Förväntat resultat (antagande SF29) | Resultat |
+|---|---|---|---|
+| US3-T28 | `Cher`, postnummer `11455` | `CHER, 11455` | Grönt |
+| US3-T29 | `Anna af Klint`, postnummer `11455` | `A. KLINT, 11455` | Grönt |
+
+Testerna hittar inga fel. De låser antagandet som regressionstester, så att en ändring av formatet syns. Om verksamheten svarar på SF29 med något annat ändras antagandet, testerna och koden. Underlaget finns i `sessionslogg/2026-12-16-testdata.md`.
 
 **Inte implementerade.** Övriga testfall i tabellen ovan, bland dem övriga integrationsfall och de två e2e-fallen.
 
 **Före och efter.** De sju första enhetstesterna avslöjade tre fel i produktionskoden: bryttiden i UTC, momsformeln och gränsen för fri frakt. De gick från röda till gröna när felen rättades. Underlaget finns i `docs/testresultat-fore-efter.md`.
+
+**Fel som den syntetiska testdatan hittade i `etikett()` (US3-R2).** Det datadrivna testet gav 12 röda och 474 gröna testfall mot koden före rättningen. Underlaget finns i `sessionslogg/2026-12-16-testdata.md`.
+
+| | Fel 1: titel eller suffix på etiketten | Fel 2: namn med ett ord |
+|---|---|---|
+| Röda testfall | 8 (kantfallen `titel-i-namn` och `suffix-i-namn`) | 4 (kantfallet `namn-ett-ord`) |
+| Testrad | `tests/enhet/testdata-datadrivet.test.ts:70`, som jämför etiketten med facit | `tests/enhet/testdata-datadrivet.test.ts:76`, `not.toThrow()` |
+| Vad som hände | `Dr. Åsa Persson` gav `D. PERSSON` och `Leo Öberg Jr.` gav `L. JR.` | `Cher` gav `TypeError`, eftersom efternamnet saknades |
+| Krav som bröts | US-3 AK6: etiketten visar förnamnets initial och efternamnet | US3-T28: etiketten får inte krascha |
+| Grundorsak | `etikett()` delade namnet vid mellanslag och tog första och sista ordet, utan undantag för titlar | Samma kod läste sista ordet även när det bara fanns ett ord |
+
+**Rättningen** (`src/kunder.ts`, godkänd av användaren):
+- `etikett()` delar nu namnet vid blanktecken och tar bort tomma ord och kända titlar och suffix (konstanten `TITLAR_OCH_SUFFIX`).
+- Med ett ord kvar visas det med versaler. Annars blir första ordet initial och sista ordet efternamn.
+- Både listan med titlar och formatet för ett ord är våra antaganden (se SF29 och 6.1).
+
+Efter rättningen var alla testfall gröna, och testerna ändrades inte. De röda fallen finns kvar som regressionstester. Efter senare ändringar i generatorn har testet 489 testfall.
 
 ### 3.1 E2E-flöden
 
@@ -274,7 +303,7 @@ Sammanlagt 53 risker: 21 i matrisen, 14 med värde 1–2 och 18 med värde 3–4
 
 ## 5. Frågor till verksamheten
 
-Alla 32 frågor är **OBESVARADE**. Frågor som är identiska eller tydligt överlappar är sammanslagna, och kolumnen Källa visar vilka frågor i planerna de ersätter. Inga svar är antagna.
+31 av de 32 frågorna är **OBESVARADE**. SF29 har ett nedskrivet **ANTAGANDE**, eftersom ett datadrivet test behövde ett bestämt förväntat resultat för etiketten (se 6.1). Antagandet är vårt och inte verksamhetens svar. Frågor som är identiska eller tydligt överlappar är sammanslagna, och kolumnen Källa visar vilka frågor i planerna de ersätter.
 
 | Id | Fråga | Källa | Påverkar testfall | Status |
 |---|---|---|---|---|
@@ -315,10 +344,10 @@ Alla 32 frågor är **OBESVARADE**. Frågor som är identiska eller tydligt öve
 | SF26 | Ska postnummer med mellanslag (`114 55`) godkännas och sparas utan mellanslaget? | US3-F3 | US3-T11 | **OBESVARAD** |
 | SF27 | Räknas `Anna@Example.com` och `anna@example.com` som samma adress? Och adresser som bara skiljer sig i blanksteg i början och slutet? Hänger ihop med SF17. | US3-F4 | US3-T17, US3-T18 | **OBESVARAD** |
 | SF28 | I vilket format anges allergier: fri text, en lista eller fasta val? Vad ska hända med felaktigt format? | US3-F6 | US3-T23 | **OBESVARAD** |
-| SF29 | Hur ska etiketten se ut när kunden bara har ett namn, eller ett efternamn i flera ord (`af Klint`, `Garcia Lopez`)? | US3-F8 | US3-T28, US3-T29 | **OBESVARAD** |
+| SF29 | Hur ska etiketten se ut när kunden bara har ett namn, eller ett efternamn i flera ord (`af Klint`, `Garcia Lopez`)? | US3-F8 | US3-T28, US3-T29 | **ANTAGANDE** (se 6.1). Ett namn med ett enda ord visas i sin helhet med versaler: `Cher` → `CHER, 11455`. Ett namn med flera ord ger första ordets initial och sista ordet som efternamn: `Anna af Klint` → `A. KLINT, 11455`. Kraven säger inget om detta. Antagandet beskriver dagens beteende och ändras om verksamheten bestämmer något annat. |
 | SF30 | Ska `OGILTIG_JSON` in i kontraktet? | US3-F9 | US3-T31 | **OBESVARAD** |
 
-De 37 frågorna i planerna (11 + 9 + 10 + 7) har blivit 30 frågor (SF1–SF30), och strategin har lagt till två nya (SF31 och SF32). Det blir 32 öppna frågor. US4-F1 är delad mellan SF1 och SF2.
+De 37 frågorna i planerna (11 + 9 + 10 + 7) har blivit 30 frågor (SF1–SF30), och strategin har lagt till två nya (SF31 och SF32). Det blir 32 frågor. 31 är öppna, och SF29 har ett antaget svar. US4-F1 är delad mellan SF1 och SF2.
 
 Sammanslagningarna:
 
@@ -354,15 +383,19 @@ Sammanslagningarna:
 
 | Kommando | Vad det visar |
 |---|---|
-| `npm run fordelning` | Antal tester och andel per nivå. Testerna körs inte, så kommandot är snabbt. |
+| `npm run fordelning` | Två skilda mått per nivå: skrivna tester med andel, och körda testfall. Testerna körs inte, så kommandot är snabbt. |
 | `npm run fordelning -- --tid` | Kör dessutom varje nivå och visar körtid och resultat (grön eller röd) per nivå |
 
 **`npm run fordelning` är ett rapportverktyg, inte en CI-grind**
 - Kommandot avslutas med kod 0 även när en nivå är röd, så det kan inte stoppa en körning. Grindarna är jobben i `.github/workflows/test.yml` (se nedan).
 - Med `--tid` körs också `npm run test:e2e`. Lokalt återanvänder Playwright en server som redan svarar på http://localhost:3000 (`reuseExistingServer` i `playwright.config.ts`). Om en gammal server är igång testas alltså den.
-- Testerna räknas genom att verktyget söker efter rader som börjar med `test(` i `tests/enhet`, `tests/integration` och `tests/e2e`. Därför räknas inte `test.each`, `it(`, `test.skip(` eller `test.only(`. I dag finns inga sådana tester på de tre nivåerna, så siffrorna nedan stämmer. Testerna i `tests/instabila/` räknas inte.
+- Verktyget visar två mått som inte blandas ihop:
+  - **Skrivna tester** är testdeklarationer. Verktyget söker efter rader som börjar med `test(` i `tests/enhet`, `tests/integration` och `tests/e2e`. En datadriven deklaration, alltså en loop runt `test(` eller `test.each`, räknas en gång. `it(`, `test.skip(` och `test.only(` räknas inte; i dag finns inga sådana på de tre nivåerna.
+  - **Körda testfall** är de testfall som testverktyget kör. Varje varv i en datadriven deklaration räknas för sig. Siffran hämtas med `vitest list --staticParse=false --json` och `playwright test --list --reporter=json`. Testfallen samlas in men körs inte. Om ett listkommando misslyckas visas "okänt".
+- **Andelarna bygger bara på skrivna tester.** Annars skulle en enda datadriven deklaration, som `tests/enhet/testdata-datadrivet.test.ts` med 6 deklarationer och 489 testfall, få enhetsnivån att se ut att utgöra 97 % av sviten.
+- Testerna i `tests/instabila/` räknas inte i något av måtten.
 
-**Före och efter, uppmätt den 16 december 2026.** Båda lägena mättes med samma verktyg, dagens `verktyg/fordelning.ts --tid`, tre gånger var på samma dator. Tabellen visar medianen.
+**Före och efter Arbete 2, uppmätt den 16 december 2026.** Siffrorna i tabellen är skrivna tester. Båda lägena mättes med samma verktyg, `verktyg/fordelning.ts --tid` som det såg ut efter Arbete 2, tre gånger var på samma dator. Tabellen visar medianen.
 
 - **Före:** startkoden, commit `39fcd82`. Den packades upp i en separat katalog med `git archive 39fcd82 src public tests package.json tsconfig.json vitest.config.ts playwright.config.ts`, och dagens `verktyg/fordelning.ts` kopierades in.
 - **Efter:** arbetskopian efter Arbete 2.
@@ -381,6 +414,28 @@ Alla nivåer var gröna i alla sex körningarna. De tre körningarna gav totalt 
 - Den totala körtiden har sjunkit med ungefär en halv sekund trots åtta fler tester. Det beror troligen på att två e2e-tester togs bort, eftersom e2e är den enda nivå där varje test tar märkbar tid.
 - Startkoden var grön på alla nivåer trots felen i bryttid, moms och frakt. De gamla testerna hittade inte felen (se 6.3 och `docs/testresultat-fore-efter.md`).
 
+**Nuläge efter Arbete 3, uppmätt den 16 december 2026** med `npm run fordelning -- --tid`, en körning:
+
+| Nivå | Skrivna tester | Andel | Körda testfall | Körtid |
+|---|---|---|---|---|
+| Enhet | 25 | 58 % | 508 | 0,5 s |
+| Integration | 6 | 14 % | 6 | 0,4 s |
+| E2E | 12 | 28 % | 12 | 3,9 s |
+| **Totalt** | **43** | | **526** | **4,9 s** |
+
+Alla nivåer var gröna. Enhetsnivån har sex nya skrivna tester jämfört med tabellen ovan. Alla sex finns i det datadrivna testet `tests/enhet/testdata-datadrivet.test.ts` och kör tillsammans 489 testfall. De övriga 19 enhetstesterna är desamma som efter Arbete 2. Skillnaden mellan måtten finns bara på enhetsnivån. `npm test` kör 514 testfall, alltså enhet och integration (508 + 6).
+
+**Aktuell mätning, 16 december 2026 kl. 16:06,** efter att US3-T28 och US3-T29 fick egna tester. Mätningen gjordes med `npm run fordelning -- --tid`, en körning. Tabellen ovan står kvar som den tidigare mätningen.
+
+| Nivå | Skrivna tester | Andel | Körda testfall | Körtid |
+|---|---|---|---|---|
+| Enhet | 27 | 60 % | 510 | 0,5 s |
+| Integration | 6 | 13 % | 6 | 0,5 s |
+| E2E | 12 | 27 % | 12 | 4,0 s |
+| **Totalt** | **45** | | **528** | **5,0 s** |
+
+Alla nivåer var gröna. Jämfört med den tidigare mätningen har enhetsnivån två nya skrivna tester och två nya körda testfall, alla i `tests/enhet/etikett-antagande.test.ts`. `npm test` kör 516 testfall (510 + 6).
+
 Körtiden gäller hela npm-skriptet, alltså också start av testverktyget och, för e2e, servern. Den varierar mellan körningar och mellan datorer. Mätningen gjordes lokalt med Node v24.19.0, medan CI kör Node 22, så tiderna i CI kan skilja sig.
 
 **Täckning av kontraktet på integrationsnivå:**
@@ -389,7 +444,7 @@ Körtiden gäller hela npm-skriptet, alltså också start av testverktyget och, 
 - `POST /kunder` täcks för 201 och 400 men inte för 409. Koden svarar 400 för `EPOST_FINNS` (`src/kunder.ts`), men `openapi.yaml` säger 409. Det är risk US3-R1 och testfall US3-T16. Testet läggs till när koden har rättats.
 - Övriga svar i kontraktet har inget integrationstest ännu.
 
-**Bedömning av fördelningen.** E2e-testerna är för många jämfört med integrationstesterna. Den 16 december 2026 togs två redundanta pristester bort ur e2e (se 3.1). Därefter är fördelningen 19 enhetstester, 6 integrationstester och 12 e2e-tester (se tabellen ovan). Andelen e2e minskar ytterligare när tre av felmeddelandetesterna i e2e har ersatts på integrationsnivå och sedan tagits bort (se 3.1). Integrationsnivån behöver fler tester från avsnitt 3, till exempel US1-T12, US4-T10 och US1-T18.
+**Bedömning av fördelningen.** E2e-testerna är för många jämfört med integrationstesterna. Den 16 december 2026 togs två redundanta pristester bort ur e2e (se 3.1). Därefter var fördelningen 19 enhetstester, 6 integrationstester och 12 e2e-tester. Efter Arbete 3 är den 25, 6 och 12 skrivna tester (se nulägestabellen), och efter testerna för US3-T28 och US3-T29 är den 27, 6 och 12 (se den aktuella mätningen). Andelen e2e minskar ytterligare när tre av felmeddelandetesterna i e2e har ersatts på integrationsnivå och sedan tagits bort (se 3.1). Integrationsnivån behöver fler tester från avsnitt 3, till exempel US1-T12, US4-T10 och US1-T18.
 
 **Testgrindar.** Grindarna finns i `.github/workflows/test.yml`. Ordningen bygger på körtid: de snabbaste testerna körs först och stoppar tidigt, och de dyraste körs sist.
 
@@ -408,6 +463,11 @@ Alla tre grindarna var gröna lokalt den 16 december 2026. I CI är `main` grön
   - Kontraktet beskriver bara vilka svar varje anrop kan ge. Kravet bygger på att ett fel som drabbar en kund inte rimligen får hindra andra anrop.
   - Kravet bygger inte på hur koden beter sig, men det behöver bekräftas av verksamheten (SF32).
 - **US4-T7**, "Status fortfarande `BETALD`": slutsatsen kommer av AK1 och AK2 i US-4. En avbokning som avvisas med `BRYTTID_PASSERAD` kan inte ha gett status `AVBOKAD`.
+- **US3-T28 och US3-T29**, etiketten för ovanliga namn. Det är **vårt antagande**, inte ett krav. US-3 AK6 säger bara att etiketten visar förnamnets initial, efternamnet och postnumret. Kraven säger inte vad som gäller för ett namn med ett ord, eller hur ett efternamn i flera delar ska skiljas från ett mellannamn. Kunden har bara ett namnfält, så de två fallen går inte att skilja åt.
+  - Ett enda ord visas i sin helhet med versaler: `Cher` → `CHER, 11455`.
+  - Annars används första ordets initial och sista ordet som efternamn: `Anna af Klint` → `A. KLINT, 11455` och `Maria Garcia Lopez` → `M. LOPEZ, 11455`. Prefix som `af` och `von` försvinner alltså.
+  - Kända titlar och suffix (`Dr.`, `Jr.`, `II` med flera) räknas inte som namn. Det är också vårt antagande (se 3.0).
+  - Antagandet beskriver dagens beteende i `etikett()` (`src/kunder.ts`). Om verksamheten svarar på SF29 med något annat ändras antagandet, testfallen och koden.
 - **US2-T9–T11**, momsbeloppen: de är räknade med kravets regel, "inklusive 12 % moms" (momsdel = belopp × 12/112), avrundat enligt AK7. De är inte räknade med koden.
 
 ### 6.2 Oklarheter som upptäcktes under sammanställningen

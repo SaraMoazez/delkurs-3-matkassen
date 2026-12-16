@@ -17,9 +17,6 @@ Den här loggen gäller arbetet efter testnivåerna.
 | `docs/teststrategi.md` | Nya avsnitt 3.0 och 6.0. Uppdaterade 3.1 och 6.3. |
 | `README.md` | Ny rad för `npm run fordelning -- --tid` |
 
-- **Oförändrat:** testplanerna, `krav/`, `openapi.yaml`, integrationstesterna.
-- **Inga tester använder `test.fails`, `skip` eller `todo`** i `tests/enhet/`. Kontrollerat med `grep`.
-
 ## Verifierade fel och testresultat
 
 ### Fel i produktionskoden som de nya enhetstesterna hittade

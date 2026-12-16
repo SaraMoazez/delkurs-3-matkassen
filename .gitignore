@@ -3,7 +3,7 @@ test-results/
 playwright-report/
 reports/
 .stryker-tmp/
-testdata/*.json
+/testdata/
 .env
 .claude/settings.local.json
 matning/korningar/

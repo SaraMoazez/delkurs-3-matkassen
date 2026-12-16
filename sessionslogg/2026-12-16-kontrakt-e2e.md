@@ -9,10 +9,6 @@ Den här loggen gäller de två återstående punkterna i Arbete 2. Tidigare ses
 | `tests/integration/kontrakt.test.ts` | Ny. Två integrationstester ur `openapi.yaml`. |
 | `docs/teststrategi.md` | Avsnitt 3.1: ny kolumn **Motivering** i tabellen över e2e-flöden. Avsnitt 3.0 och listan över det som saknas i 3.1: US3-T15 är nu implementerat på integrationsnivå. |
 
-- **Oförändrat:** `src/`, `openapi.yaml`, befintliga tester (`tests/integration/api.test.ts`, `hjalp.ts`, enhets- och e2e-testerna), workflowen och tidigare sessionsloggar.
-- `.env` och `prod-utdrag/` lästes inte.
-- `docs/teststrategi.md` innehåller också kolumnen **Skäl för nivå** i tabellen i avsnitt 3. Den lades till tidigare i samma session och är inte committad.
-
 ## Del 1: integrationstester ur kontraktet
 
 ### Kravet

@@ -70,11 +70,28 @@ export class Kundregister {
 export const standardregister = new Kundregister();
 
 /**
+ * Titlar och suffix som inte är för- eller efternamn och därför inte ska stå på
+ * etiketten. Antagande: US-3 AK6 säger inget om titlar, så de ignoreras i stället
+ * för att kunden avvisas. Listan täcker det som fakerSV skapar i testdatan.
+ */
+const TITLAR_OCH_SUFFIX = new Set([
+  'DR.', 'PROF.', 'PHD.', 'PHD', 'MD', 'DVM', 'DDS', 'JR.', 'SR.', 'I', 'II', 'III', 'IV', 'V',
+]);
+
+/**
  * Texten som skrivs på kassens etikett: förnamnets initial, efternamnet
  * med stora bokstäver och postnumret. Exempel: "A. SVENSSON, 11455".
  */
 export function etikett(kund: Kund): string {
-  const [fornamn, ...resten] = kund.namn.split(' ');
-  const efternamn = resten[resten.length - 1];
+  const ord = kund.namn
+    .split(/\s+/)
+    .filter((o) => o !== '' && !TITLAR_OCH_SUFFIX.has(o.toUpperCase()));
+  if (ord.length < 2) {
+    // Provisoriskt antagande, inte ett krav: formatet för ett namn med ett ord är
+    // OSÄKER (SF29 i docs/teststrategi.md). Etiketten får bara inte krascha (US3-T28).
+    return `${(ord[0] ?? '').toUpperCase()}, ${kund.postnummer}`;
+  }
+  const fornamn = ord[0];
+  const efternamn = ord[ord.length - 1];
   return `${fornamn[0].toUpperCase()}. ${efternamn.toUpperCase()}, ${kund.postnummer}`;
 }
