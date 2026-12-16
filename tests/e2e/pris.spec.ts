@@ -14,17 +14,6 @@ test('en vegokasse kostar 549 kr plus frakt', async ({ page }) => {
   await expect(kvittorad(page, 'attBetala')).toHaveText('608,00 kr');
 });
 
-test('en familjekasse kostar 699 kr plus frakt', async ({ page }) => {
-  await bestall(page, { kasse: 'familj', antal: 1 });
-  await expect(kvittorad(page, 'delsumma')).toHaveText('699,00 kr');
-  await expect(kvittorad(page, 'attBetala')).toHaveText('758,00 kr');
-});
-
-test('två vegokassar kostar 1 098 kr', async ({ page }) => {
-  await bestall(page, { kasse: 'vego', antal: 2 });
-  await expect(kvittorad(page, 'delsumma')).toHaveText('1098,00 kr');
-});
-
 test('tre familjekassar kostar 2 097 kr', async ({ page }) => {
   await bestall(page, { kasse: 'familj', antal: 3 });
   await expect(kvittorad(page, 'delsumma')).toHaveText('2097,00 kr');

@@ -95,7 +95,7 @@ De två riskerna har därför inget gemensamt grundfel. Frågorna SF17 och SF27 
 
 Testfallen står i samma ordning som riskerna i matrisen. Indata och förväntat resultat är tagna från planerna. Hänvisningarna `SFn` pekar på avsnitt 5. Där står också vilken fråga i planen hänvisningen ersätter. Om inget annat står gäller tiderna svensk tid (se SF1).
 
-**Kolumnen Nivå** följer principen att välja den lägsta nivå där felet blir synligt. Samma sak testas inte på flera nivåer utan ett särskilt skäl. Skälen:
+**Kolumnen Nivå** följer principen att välja den lägsta nivå där felet blir synligt. Samma sak testas inte på flera nivåer utan ett särskilt skäl. Kolumnen **Skäl för nivå** förklarar valet för varje testfall. Skälen för de testfall som hänger ihop:
 
 - **Bryttiden (grundfel G1).** Gränsvärdena testas en gång på enhetsnivå och gäller både beställning (US1-T7–T11) och avbokning (US4-T4–T9). Statuskoden 409 testas en gång per anrop på integrationsnivå: US1-T12 för `POST /bestallningar` och US4-T10 för `DELETE /bestallningar/{id}`. Båda använder onsdag i leveransveckan, som ger samma svar oavsett SF1.
 - **US1-T24 och US4-T17** testar samma typ av fel, men aviseringen anropas från två olika ställen i koden.
@@ -117,106 +117,108 @@ Totalt 45.
 
 US2-R14 har inget testfall. Se avsnitt 4.
 
-| Id | Risk | Nivå | Indata | Förväntat resultat |
-|---|---|---|---|---|
-| US1-T7 | US1-R1 | Enhet | Beställning till 2026-W46, söndag 8 nov 23.58 | 201, status `BETALD` |
-| US1-T8 | US1-R1 | Enhet | Beställning till 2026-W46, söndag 8 nov 23.59.30 | **OSÄKER** (SF2) |
-| US1-T9 | US1-R1 | Enhet | Beställning till 2026-W46, måndag 9 nov 00.00 | 409 `BRYTTID_PASSERAD` |
-| US1-T10 | US1-R1 | Enhet | Beställning till 2026-W46, måndag 9 nov 00.30 (vintertid) | 409 `BRYTTID_PASSERAD` |
-| US1-T11 | US1-R1 | Enhet | Beställning till 2026-W24, måndag 8 juni 01.30 (sommartid) | 409 `BRYTTID_PASSERAD` |
-| US1-T12 | US1-R1 | Integration | Beställning till 2026-W46, onsdag 11 nov, alltså inne i leveransveckan | 409 `BRYTTID_PASSERAD` |
-| US1-T24 | US1-R2 | Integration | Aviseringstjänsten kastar ett fel vid en beställning | **OSÄKER** (SF12) om beställningen ska gälla. Oavsett svar ska nästa anrop till API:et få ett svar. Den delen är ett **härlett robusthetskrav**, inte ett direkt krav i krav eller kontrakt (SF32). |
-| US1-T22 | US1-R5 | E2E (inte implementerat) | En kund som redan har beställt beställer igen via webben | En ny betald beställning |
-| US1-T23 | US1-R5 | E2E (kan inte genomföras i dag, se 3.1) | Betaltjänsten svarar inte första gången, och kunden försöker igen via webben | Andra försöket ger en betald beställning |
-| US1-T26 | US1-R8 | Integration (preliminär, SF13) | Beställning med en annan kunds `kundId`, utan inloggning | **OSÄKER** (SF13) |
-| US2-T9 | US2-R1 | Enhet | 1 vegokasse, ingen rabattkod | Att betala 608,00 kr, varav moms 65,14 kr |
-| US2-T10 | US2-R1 | Enhet | 2 snabbkassar, ingen rabattkod | Att betala 800,00 kr, varav moms 85,71 kr |
-| US2-T11 | US2-R1 | Enhet | 1 vegokasse och `VALKOMMEN20`, kundens första beställning | Delsumma 549,00 kr, rabatt 109,80 kr, frakt 59,00 kr, att betala 498,20 kr, varav moms 53,38 kr |
-| US3-T25 | US3-R2 | Enhet | Namn `Anna Svensson`, postnummer `11455` | Etiketten blir `A. SVENSSON, 11455` |
-| US3-T26 | US3-R2 | Enhet | Namn `Åsa Öberg`, postnummer `12630` | Etiketten blir `Å. ÖBERG, 12630` |
-| US3-T28 | US3-R2 | Enhet | Namn `Cher` (ett ord), postnummer `11455` | **OSÄKER** (SF29). Etiketten får i alla fall inte krascha. |
-| US3-T29 | US3-R2 | Enhet | Namn `Anna af Klint` | **OSÄKER** (SF29): `A. KLINT` eller `A. AF KLINT`? |
-| US3-T24 | US3-R7 | Integration (preliminär, SF13, SF31) | `GET /kunder/{id}` utan inloggning, för en kund med allergier | **OSÄKER** (SF13, SF31). Enligt AK5 ska allergierna bara användas för packningen. |
-| US4-T4 | US4-R1 | Enhet | Avbokning söndag 8 nov 23.58.59 | 200, status `AVBOKAD`, beloppet betalas tillbaka |
-| US4-T5 | US4-R1 | Enhet | Avbokning söndag 8 nov 23.59.00 | **OSÄKER** (SF2). Resultatet bestäms inte förrän SF2 är besvarad. |
-| US4-T6 | US4-R1 | Enhet | Avbokning söndag 8 nov 23.59.59 | **OSÄKER** (SF2). Resultatet bestäms inte förrän SF2 är besvarad. |
-| US4-T7 | US4-R1 | Enhet | Avbokning måndag 9 nov 00.00.00 | 409 `BRYTTID_PASSERAD`. Status fortfarande `BETALD`, ingen återbetalning. |
-| US4-T8 | US4-R1 | Enhet | Avbokning måndag 9 nov 00.30 (vintertid) | 409 `BRYTTID_PASSERAD`, ingen återbetalning |
-| US4-T9 | US4-R1 | Enhet | Vecka 2026-W24, avbokning måndag 8 juni 01.30 (sommartid) | 409 `BRYTTID_PASSERAD`, ingen återbetalning |
-| US4-T10 | US4-R1 | Integration | Avbokning onsdag 11 nov, alltså inne i leveransveckan | 409 `BRYTTID_PASSERAD`, ingen återbetalning |
-| US4-T19 | US4-R3 | Integration (preliminär, SF13) | Avbokning av en annan kunds beställning, utan inloggning | **OSÄKER** (SF13) |
-| US4-T17 | US4-R6 | Integration | Aviseringstjänsten har kastat ett fel vid en avbokning. Därefter görs ett nytt anrop, `GET /kassar`. | Det nya anropet får ett normalt svar: 200 med de tre kassarna. **Härlett robusthetskrav**, inte ett direkt krav i krav eller kontrakt (SF32). |
-| US1-T18 | US1-R4 | Integration | Betaltjänsten svarar med fel vid en beställning | 502 `BETALTJANST_SVARAR_INTE`. Ingen beställning skapas, och ingen finns i plocklistan för veckan. |
-| US1-T20 | US1-R4 | Fastställs (SF8) | Betaltjänsten debiterar, men svaret försvinner | **OSÄKER** (SF8): ska debiteringen återföras? |
-| US1-T21 | US1-R4 | Integration (preliminär, SF9) | Samma beställning skickas två gånger direkt efter varandra | **OSÄKER** (SF9): en eller två beställningar? |
-| US3-T12 | US3-R5 | Enhet | Postnummer `09999` | 400 `UTANFOR_LEVERANSOMRADE` |
-| US3-T13 | US3-R5 | Enhet | Postnummer `10000` | 201, kunden skapas |
-| US3-T14 | US3-R5 | Enhet | Postnummer `19999` | 201, kunden skapas |
-| US3-T15 | US3-R5 | Enhet + Integration | Postnummer `20000` | 400 `UTANFOR_LEVERANSOMRADE` |
-| US3-T21 | US3-R11 | Integration | Allergier `["nötter","gluten"]` | Kunden skapas, och allergierna sparas för packningen |
-| US3-T23 | US3-R11 | Integration (preliminär, SF28) | Allergier `"nötter"` (en sträng, inte en lista) | **OSÄKER** (SF28): ska det avvisas eller tolkas? |
-| US4-T13 | US4-R2 | Enhet | Två avbokningar av samma beställning skickas samtidigt | Exakt en återbetalning. Status `AVBOKAD`. |
-| US4-T15 | US4-R5 | Enhet | 1) Kunden avbokar. Betaltjänsten genomför återbetalningen, men svaret når aldrig Matkassen. 2) Kunden avbokar samma beställning igen. | Efter det första anropet kan beställningen inte återbetalas igen. Det andra avbokningsförsöket leder inte till någon ny återbetalning. Totalt betalas beloppet tillbaka exakt en gång. |
-| US2-T5 | US2-R2 | Enhet | 2 snabbkassar, ingen rabattkod (exakt 800 kr) | Frakt 0,00 kr, att betala 800,00 kr |
-| US2-T6 | US2-R2 | Enhet | 1 familjekasse, ingen rabattkod (699 kr) | Frakt 59,00 kr, att betala 758,00 kr |
-| US2-T15 | US2-R4 | Enhet | `VALKOMMEN20` när kunden har en tidigare betald beställning | 400 `RABATTKOD_BARA_FORSTA` |
-| US2-T17 | US2-R4 | Fastställs (SF17) | Samma person och adress, ny e-postadress och nytt konto, `VALKOMMEN20` | **OSÄKER** (SF17) |
-| US2-T27 | US2-R8 | Fastställs (SF20) | Kunden har fyllt i formuläret men inte betalat | **OSÄKER** (SF20). Storyn säger att kunden ska se vad beställningen kostar innan betalningen. |
-| US3-T16 | US3-R1 | Integration | Registrering med samma e-postadress som en befintlig kund | 409 `EPOST_FINNS` (enligt `openapi.yaml`) |
-| US3-T11 | US3-R4 | Enhet (preliminär, SF26) | Postnummer `114 55` | **OSÄKER** (SF26) |
+| Id | Risk | Nivå | Indata | Förväntat resultat | Skäl för nivå |
+|---|---|---|---|---|---|
+| US1-T7 | US1-R1 | Enhet | Beställning till 2026-W46, söndag 8 nov 23.58 | 201, status `BETALD` | Bryttiden (G1) är tidslogik i `arForeBryttid`. Med en inskickad klocka kan gränsen och sommar- och vintertid prövas exakt, vilket inte går med den riktiga klockan i e2e. |
+| US1-T8 | US1-R1 | Enhet | Beställning till 2026-W46, söndag 8 nov 23.59.30 | **OSÄKER** (SF2) | Bryttiden (G1) är tidslogik i `arForeBryttid`. Med en inskickad klocka kan gränsen och sommar- och vintertid prövas exakt, vilket inte går med den riktiga klockan i e2e. |
+| US1-T9 | US1-R1 | Enhet | Beställning till 2026-W46, måndag 9 nov 00.00 | 409 `BRYTTID_PASSERAD` | Bryttiden (G1) är tidslogik i `arForeBryttid`. Med en inskickad klocka kan gränsen och sommar- och vintertid prövas exakt, vilket inte går med den riktiga klockan i e2e. |
+| US1-T10 | US1-R1 | Enhet | Beställning till 2026-W46, måndag 9 nov 00.30 (vintertid) | 409 `BRYTTID_PASSERAD` | Bryttiden (G1) är tidslogik i `arForeBryttid`. Med en inskickad klocka kan gränsen och sommar- och vintertid prövas exakt, vilket inte går med den riktiga klockan i e2e. |
+| US1-T11 | US1-R1 | Enhet | Beställning till 2026-W24, måndag 8 juni 01.30 (sommartid) | 409 `BRYTTID_PASSERAD` | Bryttiden (G1) är tidslogik i `arForeBryttid`. Med en inskickad klocka kan gränsen och sommar- och vintertid prövas exakt, vilket inte går med den riktiga klockan i e2e. |
+| US1-T12 | US1-R1 | Integration | Beställning till 2026-W46, onsdag 11 nov, alltså inne i leveransveckan | 409 `BRYTTID_PASSERAD` | Kontrollerar att `POST /bestallningar` svarar 409 `BRYTTID_PASSERAD` enligt kontraktet. Gränsvärdena testas redan på enhetsnivå. |
+| US1-T24 | US1-R2 | Integration | Aviseringstjänsten kastar ett fel vid en beställning | **OSÄKER** (SF12) om beställningen ska gälla. Oavsett svar ska nästa anrop till API:et få ett svar. Den delen är ett **härlett robusthetskrav**, inte ett direkt krav i krav eller kontrakt (SF32). | Felet syns först i servern: processen ska överleva och nästa HTTP-anrop ska få svar. Aviseringstjänsten byts mot en som kastar fel. |
+| US1-T22 | US1-R5 | E2E (inte implementerat) | En kund som redan har beställt beställer igen via webben | En ny betald beställning | Gäller kundens flöde i webbläsaren (US1-R5): formulär, API och kvitto två gånger i rad. Lägre nivåer visar inte att webbsidan klarar en andra beställning. |
+| US1-T23 | US1-R5 | E2E (kan inte genomföras i dag, se 3.1) | Betaltjänsten svarar inte första gången, och kunden försöker igen via webben | Andra försöket ger en betald beställning | Gäller att kunden kan försöka igen i webbläsaren efter ett betalningsfel. Hindret beskrivs i 3.1. |
+| US1-T26 | US1-R8 | Integration (preliminär, SF13) | Beställning med en annan kunds `kundId`, utan inloggning | **OSÄKER** (SF13) | Behörighet gäller vem som anropar API:et och syns bara genom HTTP-anrop. Preliminär: SF13 avgör om inloggning ska finnas. |
+| US2-T9 | US2-R1 | Enhet | 1 vegokasse, ingen rabattkod | Att betala 608,00 kr, varav moms 65,14 kr | Momsen (12/112) räknas i `pris.ts` utan beroenden. Exakta öresbelopp prövas billigast och tydligast på enhetsnivå. |
+| US2-T10 | US2-R1 | Enhet | 2 snabbkassar, ingen rabattkod | Att betala 800,00 kr, varav moms 85,71 kr | Momsen (12/112) räknas i `pris.ts` utan beroenden. Exakta öresbelopp prövas billigast och tydligast på enhetsnivå. |
+| US2-T11 | US2-R1 | Enhet | 1 vegokasse och `VALKOMMEN20`, kundens första beställning | Delsumma 549,00 kr, rabatt 109,80 kr, frakt 59,00 kr, att betala 498,20 kr, varav moms 53,38 kr | Momsen (12/112) räknas i `pris.ts` utan beroenden. Exakta öresbelopp prövas billigast och tydligast på enhetsnivå. Rabatten räknas i samma kedja. |
+| US3-T25 | US3-R2 | Enhet | Namn `Anna Svensson`, postnummer `11455` | Etiketten blir `A. SVENSSON, 11455` | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
+| US3-T26 | US3-R2 | Enhet | Namn `Åsa Öberg`, postnummer `12630` | Etiketten blir `Å. ÖBERG, 12630` | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
+| US3-T28 | US3-R2 | Enhet | Namn `Cher` (ett ord), postnummer `11455` | **OSÄKER** (SF29). Etiketten får i alla fall inte krascha. | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
+| US3-T29 | US3-R2 | Enhet | Namn `Anna af Klint` | **OSÄKER** (SF29): `A. KLINT` eller `A. AF KLINT`? | `etikett()` är en ren funktion. Teckenhantering och ovanliga namn prövas direkt utan server. |
+| US3-T24 | US3-R7 | Integration (preliminär, SF13, SF31) | `GET /kunder/{id}` utan inloggning, för en kund med allergier | **OSÄKER** (SF13, SF31). Enligt AK5 ska allergierna bara användas för packningen. | Gäller vad `GET /kunder/{id}` lämnar ut utan inloggning, och det syns bara i HTTP-svaret. Preliminär: SF13 och SF31. |
+| US4-T4 | US4-R1 | Enhet | Avbokning söndag 8 nov 23.58.59 | 200, status `AVBOKAD`, beloppet betalas tillbaka | Samma regel som US1-T7–T11 (G1). Testas en gång på enhetsnivå med inskickad klocka. En fejkad betaltjänst gör att status och återbetalning kan kontrolleras. |
+| US4-T5 | US4-R1 | Enhet | Avbokning söndag 8 nov 23.59.00 | **OSÄKER** (SF2). Resultatet bestäms inte förrän SF2 är besvarad. | Samma regel som US1-T7–T11 (G1). Testas en gång på enhetsnivå med inskickad klocka. En fejkad betaltjänst gör att status och återbetalning kan kontrolleras. |
+| US4-T6 | US4-R1 | Enhet | Avbokning söndag 8 nov 23.59.59 | **OSÄKER** (SF2). Resultatet bestäms inte förrän SF2 är besvarad. | Samma regel som US1-T7–T11 (G1). Testas en gång på enhetsnivå med inskickad klocka. En fejkad betaltjänst gör att status och återbetalning kan kontrolleras. |
+| US4-T7 | US4-R1 | Enhet | Avbokning måndag 9 nov 00.00.00 | 409 `BRYTTID_PASSERAD`. Status fortfarande `BETALD`, ingen återbetalning. | Samma regel som US1-T7–T11 (G1). Testas en gång på enhetsnivå med inskickad klocka. En fejkad betaltjänst gör att status och återbetalning kan kontrolleras. |
+| US4-T8 | US4-R1 | Enhet | Avbokning måndag 9 nov 00.30 (vintertid) | 409 `BRYTTID_PASSERAD`, ingen återbetalning | Samma regel som US1-T7–T11 (G1). Testas en gång på enhetsnivå med inskickad klocka. En fejkad betaltjänst gör att status och återbetalning kan kontrolleras. |
+| US4-T9 | US4-R1 | Enhet | Vecka 2026-W24, avbokning måndag 8 juni 01.30 (sommartid) | 409 `BRYTTID_PASSERAD`, ingen återbetalning | Samma regel som US1-T7–T11 (G1). Testas en gång på enhetsnivå med inskickad klocka. En fejkad betaltjänst gör att status och återbetalning kan kontrolleras. |
+| US4-T10 | US4-R1 | Integration | Avbokning onsdag 11 nov, alltså inne i leveransveckan | 409 `BRYTTID_PASSERAD`, ingen återbetalning | Kontrollerar att `DELETE /bestallningar/{id}` svarar 409 enligt kontraktet. Gränsvärdena testas redan på enhetsnivå. |
+| US4-T19 | US4-R3 | Integration (preliminär, SF13) | Avbokning av en annan kunds beställning, utan inloggning | **OSÄKER** (SF13) | Behörighet gäller vem som anropar API:et och syns bara genom HTTP-anrop. Preliminär: SF13 avgör om inloggning ska finnas. |
+| US4-T17 | US4-R6 | Integration | Aviseringstjänsten har kastat ett fel vid en avbokning. Därefter görs ett nytt anrop, `GET /kassar`. | Det nya anropet får ett normalt svar: 200 med de tre kassarna. **Härlett robusthetskrav**, inte ett direkt krav i krav eller kontrakt (SF32). | Kräver en riktig server: aviseringsfelet får inte stoppa processen, och nästa anrop (`GET /kassar`) ska få 200. |
+| US1-T18 | US1-R4 | Integration | Betaltjänsten svarar med fel vid en beställning | 502 `BETALTJANST_SVARAR_INTE`. Ingen beställning skapas, och ingen finns i plocklistan för veckan. | Kontraktets svar 502 och att plocklistan förblir tom kontrolleras genom API:et (`POST /bestallningar`, `GET /plocklista`) med en betaltjänst som fallerar. |
+| US1-T20 | US1-R4 | Fastställs (SF8) | Betaltjänsten debiterar, men svaret försvinner | **OSÄKER** (SF8): ska debiteringen återföras? | Fastställs: SF8 avgör om debiteringen ska återföras. Svaret avgör om det blir logik i `Bestallningar` (enhet) eller ett avstämningsflöde utanför API:et. |
+| US1-T21 | US1-R4 | Integration (preliminär, SF9) | Samma beställning skickas två gånger direkt efter varandra | **OSÄKER** (SF9): en eller två beställningar? | Två HTTP-anrop direkt efter varandra mot samma server. Dubbletterna uppstår i hur API:et tar emot upprepade anrop. Preliminär: SF9. |
+| US3-T12 | US3-R5 | Enhet | Postnummer `09999` | 400 `UTANFOR_LEVERANSOMRADE` | Gränsen 10000–19999 ligger i `arILeveransomrade` och `Kundregister`. `Fel` innehåller både kod och status, så felkoden och statusen 400 syns redan på enhetsnivå. |
+| US3-T13 | US3-R5 | Enhet | Postnummer `10000` | 201, kunden skapas | Gränsen 10000–19999 ligger i `arILeveransomrade` och `Kundregister`. `Fel` innehåller både kod och status, så felkoden och statusen 400 syns redan på enhetsnivå. |
+| US3-T14 | US3-R5 | Enhet | Postnummer `19999` | 201, kunden skapas | Gränsen 10000–19999 ligger i `arILeveransomrade` och `Kundregister`. `Fel` innehåller både kod och status, så felkoden och statusen 400 syns redan på enhetsnivå. |
+| US3-T15 | US3-R5 | Enhet + Integration | Postnummer `20000` | 400 `UTANFOR_LEVERANSOMRADE` | Gränsen prövas på enhetsnivå. Integrationstestet kontrollerar att `POST /kunder` ger 400 med rätt kod, vilket e2e-flöde 3 bygger på (se ovan). |
+| US3-T21 | US3-R11 | Integration | Allergier `["nötter","gluten"]` | Kunden skapas, och allergierna sparas för packningen | Gäller att allergilistan tas emot som JSON och sparas genom `POST /kunder`. Hur det kan kontrolleras beror på SF31. |
+| US3-T23 | US3-R11 | Integration (preliminär, SF28) | Allergier `"nötter"` (en sträng, inte en lista) | **OSÄKER** (SF28): ska det avvisas eller tolkas? | Gäller hur API:et hanterar fel JSON-typ i förfrågan (sträng i stället för lista). Preliminär: SF28. |
+| US4-T13 | US4-R2 | Enhet | Två avbokningar av samma beställning skickas samtidigt | Exakt en återbetalning. Status `AVBOKAD`. | Kapplöpningen (G5) uppstår i `Bestallningar.avboka`, mellan kontrollen och `await` på återbetalningen. Den kan framkallas förutsägbart med `Promise.all` och en fejkad betaltjänst, vilket är svårare via HTTP. |
+| US4-T15 | US4-R5 | Enhet | 1) Kunden avbokar. Betaltjänsten genomför återbetalningen, men svaret når aldrig Matkassen. 2) Kunden avbokar samma beställning igen. | Efter det första anropet kan beställningen inte återbetalas igen. Det andra avbokningsförsöket leder inte till någon ny återbetalning. Totalt betalas beloppet tillbaka exakt en gång. | Kräver en betaltjänst som genomför återbetalningen men sedan kastar fel. Det styrs enklast med en fejk direkt mot `Bestallningar`. |
+| US2-T5 | US2-R2 | Enhet | 2 snabbkassar, ingen rabattkod (exakt 800 kr) | Frakt 0,00 kr, att betala 800,00 kr | Gränsen för fri frakt (800 kr, `>=`) är ren logik i `pris.ts`. |
+| US2-T6 | US2-R2 | Enhet | 1 familjekasse, ingen rabattkod (699 kr) | Frakt 59,00 kr, att betala 758,00 kr | Gränsen för fri frakt (800 kr, `>=`) är ren logik i `pris.ts`. |
+| US2-T15 | US2-R4 | Enhet | `VALKOMMEN20` när kunden har en tidigare betald beställning | 400 `RABATTKOD_BARA_FORSTA` | Regeln ligger i `rabattprocent`, som får uppgift om tidigare beställningar som indata. `Fel` innehåller kod och status. |
+| US2-T17 | US2-R4 | Fastställs (SF17) | Samma person och adress, ny e-postadress och nytt konto, `VALKOMMEN20` | **OSÄKER** (SF17) | Fastställs: SF17 avgör om samma person ska kännas igen. Svaret avgör om det blir logik i kundregistret (enhet) eller en manuell kontroll. |
+| US2-T27 | US2-R8 | Fastställs (SF20) | Kunden har fyllt i formuläret men inte betalat | **OSÄKER** (SF20). Storyn säger att kunden ska se vad beställningen kostar innan betalningen. | Fastställs: SF20 avgör vad kunden ska se före betalningen. Svaret avgör om det är ett API-anrop (integration) eller bara syns på webbsidan (e2e). |
+| US3-T16 | US3-R1 | Integration | Registrering med samma e-postadress som en befintlig kund | 409 `EPOST_FINNS` (enligt `openapi.yaml`) | Statusen 409 ska följa `openapi.yaml`. Kontraktets statuskod kontrolleras på API-nivå. |
+| US3-T11 | US3-R4 | Enhet (preliminär, SF26) | Postnummer `114 55` | **OSÄKER** (SF26) | Formatkontrollen ligger i `Kundregister` (`POSTNUMMERFORMAT`). Preliminär: om SF26 säger att mellanslag ska tas bort kan det ske redan i API-lagret. |
 
 Sammanlagt 45 testfall: 13 från US-1, 8 från US-2, 13 från US-3 och 11 från US-4. 15 av dem är markerade `OSÄKER` och kan inte skrivas klart förrän verksamheten har svarat. För US1-T24 gäller det bara den del som handlar om beställningen. Den andra delen, att servern ska fortsätta svara, är ett härlett robusthetskrav (SF32). Den kan testas redan nu, men verksamheten behöver bekräfta kravet.
 
 ### 3.0 Implementerade testfall
 
-Den 16 december 2026 implementerades följande testfall som enhetstester. Alla är gröna.
+Den 16 december 2026 implementerades följande testfall. Alla är gröna.
 
 | Fil | Testfall |
 |---|---|
 | `tests/enhet/leverans.test.ts` | Bryttiden (G1): US1-T7/US4-T4, US1-T9/US4-T7, US1-T10/US4-T8 och US1-T11/US4-T9. Varje test täcker regeln för både beställning och avbokning. |
 | `tests/enhet/pris.test.ts` | Moms: US2-T9, US2-T10 och US2-T11. Frakt: US2-T5 och US2-T6. |
+| `tests/integration/kontrakt.test.ts` | Integrationsdelen av US3-T15: `POST /kunder` med postnummer `20000` ger 400 `UTANFOR_LEVERANSOMRADE`. Implementerad den 16 december 2026, grön. |
 
-**Delvis täckta.** US4-T4 och US4-T7 förväntar sig också att avbokningen ger rätt status och återbetalning. Det kontrolleras inte, eftersom testerna bara prövar själva bryttidsregeln.
+**Delvis täckta.** US4-T4 och US4-T7 förväntar sig också att avbokningen ger rätt status och återbetalning. Det kontrolleras inte, eftersom testerna bara prövar själva bryttidsregeln. US3-T15 är bara implementerat på integrationsnivå. Enhetsdelen saknas.
 
-**Inte implementerade.** Övriga testfall i tabellen ovan, bland dem alla integrationsfall och de två e2e-fallen.
+**Inte implementerade.** Övriga testfall i tabellen ovan, bland dem övriga integrationsfall och de två e2e-fallen.
 
 **Före och efter.** De sju första enhetstesterna avslöjade tre fel i produktionskoden: bryttiden i UTC, momsformeln och gränsen för fri frakt. De gick från röda till gröna när felen rättades. Underlaget finns i `docs/testresultat-fore-efter.md`.
 
 ### 3.1 E2E-flöden
 
-Kursen kräver 3–5 e2e-flöden, och Matkassen har tre. Den 16 december 2026 kördes `npm run test:e2e`, och alla 14 befintliga e2e-tester gick igenom. `npx playwright test -g "avboka"` gick också igenom.
+Kursen kräver 3–5 e2e-flöden, och Matkassen har tre. Den 16 december 2026 kördes `npm run test:e2e`, och alla 14 befintliga e2e-tester gick igenom. `npx playwright test -g "avboka"` gick också igenom. Samma dag togs två redundanta pristester bort (se nedan). Därefter har sviten 12 e2e-tester, och alla 12 gick igenom. Flöde 1 har 7 tester (6 av dem är pristester), flöde 2 har 1 och flöde 3 har 4.
 
 **Befintliga flöden som har gått igenom:**
 
-| Flöde | Befintligt test | Vad testet verifierar | Status 2026-12-16 |
-|---|---|---|---|
-| 1. Beställa och få kvitto | `bestall.spec.ts`: "en kund kan beställa en kasse och får ett kvitto" | Formulär, API, betalning och kvitto fungerar tillsammans, och kvittot visar status Betald | Godkänt |
-| 2. Avboka | `bestall.spec.ts`: "en beställning går att avboka" | En beställning och en avbokning i två steg på samma sida. Kvittot visar status Avbokad. | Godkänt |
-| 3. Ett fel visas för kunden | `bestall.spec.ts`: "ett postnummer utanför leveransområdet ger ett felmeddelande" | En felkod från API:et visas som ett begripligt meddelande | Godkänt |
+| Flöde | Befintligt test | Vad testet verifierar | Status 2026-12-16 | Motivering |
+|---|---|---|---|---|
+| 1. Beställa och få kvitto | `bestall.spec.ts`: "en kund kan beställa en kasse och får ett kvitto" | Formulär, API, betalning och kvitto fungerar tillsammans, och kvittot visar status Betald | Godkänt | **Viktigt:** kärnflödet i US-1 och US-2. Om det går sönder kan ingen kund beställa. Det är också förutsättningen för US1-T22 (US1-R5). **Webbläsaren:** formuläret i `public/app.js` gör två anrop i följd (`POST /kunder` och sedan `POST /bestallningar`) och bygger kvittot av svaret. Den logiken körs bara i webbläsaren. **Lägre nivåer räcker inte:** integrationstesterna prövar anropen ett i taget men inte att sidan kopplar ihop dem och visar rätt kvitto. |
+| 2. Avboka | `bestall.spec.ts`: "en beställning går att avboka" | En beställning och en avbokning i två steg på samma sida. Kvittot visar status Avbokad. | Godkänt | **Viktigt:** US-4. Kunden ska kunna avboka före bryttiden och få pengarna tillbaka (US4-R1, G1). **Webbläsaren:** avbokningen startas med knappen på kvittot. Sidan skickar `DELETE /bestallningar/{id}` med id:t från den beställning den nyss fick och visar sedan status Avbokad. **Lägre nivåer räcker inte:** bryttiden testas på enhetsnivå och 409 på integrationsnivå (US4-T10). Att sidan avbokar rätt beställning och visar resultatet syns bara här. |
+| 3. Ett fel visas för kunden | `bestall.spec.ts`: "ett postnummer utanför leveransområdet ger ett felmeddelande" | En felkod från API:et visas som ett begripligt meddelande | Godkänt | **Viktigt:** US3-R10. En felkod som saknar text i gränssnittet blir "Något gick fel", och kunden vet inte vad som är fel. **Webbläsaren:** texterna finns bara i webbsidans lista `FELTEXTER` i `public/app.js`. Det är där en kod kan saknas. **Lägre nivåer räcker inte:** integrationstestet för US3-T15 visar att API:et svarar 400 `UTANFOR_LEVERANSOMRADE`, men inte vad kunden ser. |
 
-**Det som saknas eller inte kan genomföras.** Inget av detta är implementerat:
+**Det som saknas eller inte kan genomföras.** Utom integrationstestet för flöde 3 är inget av detta implementerat:
 
 | Vad | Status | Hinder |
 |---|---|---|
 | US1-T22: en kund som redan har beställt beställer igen via webben | **Inte implementerat.** Kan läggas till som ett andra steg i flöde 1, eller bli ett fjärde flöde. | Inget tekniskt hinder |
 | US1-T23: nytt försök via webben efter att betaltjänsten inte svarat | **Kan inte genomföras i dag** | E2e-servern (`npm start`) startar alltid med en betaltjänst som aldrig fallerar och kan inte styras från testet. Det behöver beslutas om servern ska bli styrbar, eller om US1-T23 räknas som täckt av US1-T22, eftersom felet är detsamma (US1-R5). |
-| Integrationstestet för flöde 3 (US3-T15, 400 `UTANFOR_LEVERANSOMRADE`) | **Inte implementerat** | Inget |
+| Integrationstestet för flöde 3 (US3-T15, 400 `UTANFOR_LEVERANSOMRADE`) | **Implementerat** 2026-12-16 i `tests/integration/kontrakt.test.ts`, grönt | – |
 | Integrationstester för de tre andra felmeddelandetesterna: `OGILTIG_EPOST` (US3-T6), `OGILTIGT_ANTAL` (US1-T4) och `OKAND_RABATTKOD` (US2-T26) | **Inte implementerat**, och testfallen finns inte bland de 45 | De tre e2e-testerna står kvar tills integrationstesterna finns och har gått igenom. När bara flöde 3 finns kvar kontrolleras inte längre feltexterna för övriga felkoder. Det gäller US3-R10 (riskvärde 4) och behöver beslutas som en avgränsning. |
 
-**Pristesterna i `pris.spec.ts`** ska flyttas till enhetsnivå. De står kvar tills motsvarande enhetstester finns och har gått igenom.
+**Pristesterna i `pris.spec.ts`.** Fyra pristester hade gröna motsvarigheter på enhetsnivå. De granskades den 16 december 2026. Själva beloppen räknas i `src/pris.ts` och testas på enhetsnivå. Det som bara syns i webbläsaren är att `visaKvitto()` i `public/app.js` sätter rätt fält på rätt kvittorad (`data-falt`) och formaterar beloppet med `kronor()`. Ett e2e-test togs därför bort bara om dess webbläsardel också kontrolleras av ett annat e2e-test som är kvar.
 
-| E2e-test | Enhetstest som ersätter det |
-|---|---|
-| "två vegokassar kostar 1 098 kr" | Finns redan |
-| "en familjekasse kostar 699 kr plus frakt" | US2-T6, implementerat och grönt |
-| "rabattkoden VALKOMMEN20 ger 20 procent" | US2-T11, implementerat och grönt |
-| "momsen visas på kvittot" | US2-T9, implementerat och grönt |
-| Snabbkassen, vegokassen, tre familjekassar och fri frakt för två vegokassar | Saknas bland de 45. Motsvarar US2-T1–T3 och ett fall för frakten i testplanen för US-2. |
+| E2e-test | Enhetstest för beräkningen | Det som bara syns i webbläsaren | Beslut |
+|---|---|---|---|
+| "två vegokassar kostar 1 098 kr" | "två vegokassar kostar 1 098 kr" | Raden `delsumma` med ett fyrsiffrigt belopp, och att antal större än 1 skickas från formuläret. Det kontrolleras också av "tre familjekassar kostar 2 097 kr" (2097,00 kr) och "frakten är fri för två vegokassar" (antal 2). | **Borttaget** 2026-12-16 |
+| "en familjekasse kostar 699 kr plus frakt" | US2-T6 | Raderna `delsumma` och `attBetala`, och valet av familjekassen. Det kontrolleras också av snabbkasse- och vegokassetesterna (`delsumma`, `attBetala`) och av "tre familjekassar kostar 2 097 kr" (familjekassen i formuläret). | **Borttaget** 2026-12-16 |
+| "rabattkoden VALKOMMEN20 ger 20 procent" | US2-T11 | Raden `rabatt` och att en giltig rabattkod från formuläret ger ett kvitto. Inget annat e2e-test kontrollerar raden `rabatt`. | **Behålls** |
+| "momsen visas på kvittot" | US2-T9 | Raden `moms`. Inget annat e2e-test kontrollerar den. | **Behålls** |
+
+De sex pristesterna som är kvar hör till flöde 1 och kontrollerar kvittoraderna `delsumma`, `frakt`, `rabatt`, `attBetala` och `moms`. Snabbkassen, vegokassen, tre familjekassar och fri frakt för två vegokassar saknas bland de 45 testfallen. De motsvarar US2-T1–T3 och ett fall för frakten i testplanen för US-2. De står kvar på e2e-nivå, eftersom de är de enda testerna för de raderna och kombinationerna.
 
 **E2e-testet "momsen visas på kvittot" hade fel förväntat värde.**
 - Testet förväntade sig 72,96 kr, men enligt kravet är momsdelen av 608,00 kr 65,14 kr. Det gick igenom bara för att koden räknade fel på samma sätt.
 - Den 16 december 2026 rättades momsberäkningen i `src/pris.ts`. Testets förväntade värde ändrades till 65,14 kr.
-- Momsen verifieras nu mot kravet både av e2e-testet och av enhetstestet US2-T9. E2e-testet står kvar tills pristesterna flyttas till enhetsnivå.
+- Momsen verifieras nu mot kravet både av e2e-testet och av enhetstestet US2-T9. E2e-testet står kvar, eftersom det är det enda test som kontrollerar att momsen visas på kvittot (se tabellen ovan).
 
 **Övriga hinder:**
 - **US1-T24 och US4-T17.** Ett aviseringsfel får processen att stanna. I ett integrationstest som körs i samma process som vitest kan det fälla hela testkörningen i stället för bara testet. Det kan krävas att servern körs i en egen process, men det vet vi först när testet är skrivet.
@@ -256,9 +258,9 @@ Täckningen räknas bara som styrkt när ett test kontrollerar det som risken ha
 | US3-R13: en kund med giltiga uppgifter kan inte registrera sig | Integrationstestet "POST /kunder skapar en kund" och enhetstestet "en ny kund får ett kundnummer". Båda gick igenom. | Giltiga uppgifter ger 201 och ett kundnummer, alltså US3-T1. | – | **Täckt** |
 | US1-R13: en giltig beställning avvisas | Integrationstestet "POST /bestallningar skapar en betald beställning" och e2e-testet "en kund kan beställa en kasse och får ett kvitto". Båda gick igenom. | En giltig beställning ger 201 och status `BETALD`, och kvittot visar Betald | Att kunden får ett meddelande med leveransdagen (AK1, US1-T1). Gränsen antal 3 (US1-T2). | **Delvis täckt** |
 | US4-R13: en giltig avbokning avvisas | Bara e2e-testet "en beställning går att avboka". Det gick igenom. | Kvittot visar status Avbokad | Återbetalningen och meddelandet (AK1, US4-T1). Det finns inget enhets- eller integrationstest för avbokning. | **Delvis täckt** |
-| US2-R12: fel kassepris eller delsumma | Enhetstestet "två vegokassar kostar 1 098 kr" och e2e-testerna i `pris.spec.ts`. Alla gick igenom. | Delsumma och belopp att betala för alla tre kassarna, för 2 vegokassar och för 3 familjekassar | Priserna i `GET /kassar` (US2-T4). Integrationstestet kontrollerar bara att listan har tre kassar. På enhetsnivå kontrolleras 2 vegokassar, 2 snabbkassar (US2-T5, US2-T10) och 1 familjekasse (US2-T6). Övriga kombinationer kontrolleras bara på e2e-nivå. | **Täckt för det kunden debiteras.** Priserna i `GET /kassar` kontrolleras inte. |
+| US2-R12: fel kassepris eller delsumma | Enhetstestet "två vegokassar kostar 1 098 kr" och e2e-testerna i `pris.spec.ts`. Alla gick igenom. | Delsumma och belopp att betala för alla tre kassarna, för 2 vegokassar och för 3 familjekassar. Sedan 2026-12-16 kontrolleras 2 vegokassar och 1 familjekasse bara på enhetsnivå, eftersom de två e2e-testerna togs bort som redundanta (se 3.1). | Priserna i `GET /kassar` (US2-T4). Integrationstestet kontrollerar bara att listan har tre kassar. På enhetsnivå kontrolleras 2 vegokassar, 2 snabbkassar (US2-T5, US2-T10) och 1 familjekasse (US2-T6). 1 snabbkasse, 1 vegokasse och 3 familjekassar kontrolleras bara på e2e-nivå. | **Täckt för det kunden debiteras.** Priserna i `GET /kassar` kontrolleras inte. |
 
-US3-R13 räknas alltså som täckt, och US2-R12 som täckt för det kunden debiteras. Kvar för US2-R12 är US2-T4, priserna i `GET /kassar`, och att pristesterna ska flyttas till enhetsnivå (se 3.1).
+US3-R13 räknas alltså som täckt, och US2-R12 som täckt för det kunden debiteras. Kvar för US2-R12 är US2-T4, priserna i `GET /kassar`. Fyra pristester i e2e granskades, två togs bort och två behölls (se 3.1).
 
 Övriga fem risker med riskvärde 3 och konsekvens 3 är **inte** styrkt täckta och ska tas med först i nästa omgång:
 
@@ -360,18 +362,34 @@ Sammanslagningarna:
 - Med `--tid` körs också `npm run test:e2e`. Lokalt återanvänder Playwright en server som redan svarar på http://localhost:3000 (`reuseExistingServer` i `playwright.config.ts`). Om en gammal server är igång testas alltså den.
 - Testerna räknas genom att verktyget söker efter rader som börjar med `test(` i `tests/enhet`, `tests/integration` och `tests/e2e`. Därför räknas inte `test.each`, `it(`, `test.skip(` eller `test.only(`. I dag finns inga sådana tester på de tre nivåerna, så siffrorna nedan stämmer. Testerna i `tests/instabila/` räknas inte.
 
-**Uppmätt den 16 december 2026** med `npm run fordelning -- --tid`:
+**Före och efter, uppmätt den 16 december 2026.** Båda lägena mättes med samma verktyg, dagens `verktyg/fordelning.ts --tid`, tre gånger var på samma dator. Tabellen visar medianen.
 
-| Nivå | Tester | Andel | Körtid | Resultat |
-|---|---|---|---|---|
-| Enhet | 19 | 51 % | 0,4 s | Grön |
-| Integration | 4 | 11 % | 0,5 s | Grön |
-| E2E | 14 | 38 % | 4,2 s | Grön |
-| **Totalt** | **37** | | **5,1 s** | |
+- **Före:** startkoden, commit `39fcd82`. Den packades upp i en separat katalog med `git archive 39fcd82 src public tests package.json tsconfig.json vitest.config.ts playwright.config.ts`, och dagens `verktyg/fordelning.ts` kopierades in.
+- **Efter:** arbetskopian efter Arbete 2.
+
+| Nivå | Tester före | Andel före | Körtid före | Tester efter | Andel efter | Körtid efter |
+|---|---|---|---|---|---|---|
+| Enhet | 11 | 38 % | 0,4 s | 19 | 51 % | 0,4 s |
+| Integration | 4 | 14 % | 0,4 s | 6 | 16 % | 0,4 s |
+| E2E | 14 | 48 % | 4,2 s | 12 | 32 % | 3,7 s |
+| **Totalt** | **29** | | **5,1 s** | **37** | | **4,6 s** |
+
+Alla nivåer var gröna i alla sex körningarna. De tre körningarna gav totalt 5,0–5,1 s före och 4,5–4,6 s efter.
+
+**Tolkning:**
+- Andelen enhetstester har ökat från 38 % till 51 %, och andelen e2e har minskat från 48 % till 32 %.
+- Den totala körtiden har sjunkit med ungefär en halv sekund trots åtta fler tester. Det beror troligen på att två e2e-tester togs bort, eftersom e2e är den enda nivå där varje test tar märkbar tid.
+- Startkoden var grön på alla nivåer trots felen i bryttid, moms och frakt. De gamla testerna hittade inte felen (se 6.3 och `docs/testresultat-fore-efter.md`).
 
 Körtiden gäller hela npm-skriptet, alltså också start av testverktyget och, för e2e, servern. Den varierar mellan körningar och mellan datorer. Mätningen gjordes lokalt med Node v24.19.0, medan CI kör Node 22, så tiderna i CI kan skilja sig.
 
-**Bedömning av fördelningen.** E2e-testerna är för många jämfört med integrationstesterna. Andelen e2e minskar när pristesterna och tre av felmeddelandetesterna i e2e har ersatts på lägre nivå och sedan tagits bort (se 3.1). Integrationsnivån behöver fler tester från avsnitt 3, till exempel US1-T12, US4-T10 och US1-T18.
+**Täckning av kontraktet på integrationsnivå:**
+- `GET /bestallningar/{id}` täcks för båda svaren, 200 (`kontrakt.test.ts`) och 404 (`api.test.ts`).
+- `GET /kassar` täcks för sitt enda svar, 200.
+- `POST /kunder` täcks för 201 och 400 men inte för 409. Koden svarar 400 för `EPOST_FINNS` (`src/kunder.ts`), men `openapi.yaml` säger 409. Det är risk US3-R1 och testfall US3-T16. Testet läggs till när koden har rättats.
+- Övriga svar i kontraktet har inget integrationstest ännu.
+
+**Bedömning av fördelningen.** E2e-testerna är för många jämfört med integrationstesterna. Den 16 december 2026 togs två redundanta pristester bort ur e2e (se 3.1). Därefter är fördelningen 19 enhetstester, 6 integrationstester och 12 e2e-tester (se tabellen ovan). Andelen e2e minskar ytterligare när tre av felmeddelandetesterna i e2e har ersatts på integrationsnivå och sedan tagits bort (se 3.1). Integrationsnivån behöver fler tester från avsnitt 3, till exempel US1-T12, US4-T10 och US1-T18.
 
 **Testgrindar.** Grindarna finns i `.github/workflows/test.yml`. Ordningen bygger på körtid: de snabbaste testerna körs först och stoppar tidigt, och de dyraste körs sist.
 
@@ -381,7 +399,7 @@ Körtiden gäller hela npm-skriptet, alltså också start av testverktyget och, 
 | 2. Integration | Pull request, när grind 1 är grön | `npm run test:integration` | Kontrollerar API-kontraktet: statuskoder och felkoder |
 | 3. E2E | Pull request, när grind 2 är grön | `npx playwright install --with-deps chromium`, sedan `npm run test:e2e` | Långsammast. Kontrollerar de tre användarflödena genom webbsidan. |
 
-Alla tre grindarna var gröna lokalt den 16 december 2026. Den dagen hade de inte körts i CI, eftersom ändringarna inte var committade. Testerna i `tests/instabila/` är avstängda, har en egen konfiguration och ingår inte i någon grind. De räknas inte heller av `npm run fordelning`.
+Alla tre grindarna var gröna lokalt den 16 december 2026. I CI är `main` grön (körning 49708590781, commit `4258bc8`). Att kedjan stoppar på rött visades samma dag med PR #1, ett utkast med ett avsiktligt rött enhetstest. I körning 49709211771 misslyckades grind 1 i steget `npm run test:enhet`, och grind 2 och 3 hoppades över på grund av `needs`. PR:en stängdes utan merge. Underlaget finns i `sessionslogg/2026-12-16-ci.md`. `main` saknar grenskydd, så en röd PR stoppas av CI-kedjan men hindras inte från att mergas. Det är en inställning i repot och påverkar inte hur jobben fungerar. Testerna i `tests/instabila/` är avstängda, har en egen konfiguration och ingår inte i någon grind. De räknas inte heller av `npm run fordelning`.
 
 ### 6.1 Förväntade resultat som bygger på slutsatser och inte på ordagranna krav
 
