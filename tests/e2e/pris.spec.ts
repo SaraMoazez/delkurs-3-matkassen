@@ -43,5 +43,6 @@ test('rabattkoden VALKOMMEN20 ger 20 procent', async ({ page }) => {
 
 test('momsen visas på kvittot', async ({ page }) => {
   await bestall(page, { kasse: 'vego', antal: 1 });
-  await expect(kvittorad(page, 'moms')).toHaveText('72,96 kr');
+  // Priserna är inklusive 12 % moms (US-2): 608,00 kr × 12 / 112 = 65,14 kr.
+  await expect(kvittorad(page, 'moms')).toHaveText('65,14 kr');
 });

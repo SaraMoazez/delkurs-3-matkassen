@@ -4,6 +4,10 @@ Förväntade resultat kommer från US-2 i `krav/user-stories.md` och från felko
 
 Priserna är inklusive 12 % moms. Därför är momsdelen av ett belopp `belopp × 12 / 112`, avrundat till närmaste öre (AK7). Enligt AK6 gäller det hela beloppet att betala, alltså även frakten. Alla förväntade momsbelopp bygger på kravets 12 %, och de ändras bara om kravet ändras.
 
+## Dokumentstatus
+
+Detta är den ursprungliga testplanen för US-1. Status för implementerade tester och senare ändringar finns i docs/teststrategi.md och docs/testresultat-fore-efter.md. 
+
 ## Risker
 
 S = sannolikhet, K = konsekvens, båda 1–3. Riskvärde = S × K (1–9). Prio 1 är högst. Vid lika riskvärde går högst K först, och därefter lägst id.

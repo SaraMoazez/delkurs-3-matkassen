@@ -30,6 +30,7 @@ Du ska se att alla tester är gröna.
 | `npm run test:mutation`       | Kör mutationstest på `src/pris.ts`                                |
 | `npm run test:tackning`       | Kör testerna och visar hur stor del av koden de kör               |
 | `npm run fordelning`          | Visar hur testerna fördelar sig på nivåerna                       |
+| `npm run fordelning -- --tid` | Kör också varje nivå och visar körtid och resultat (rapport, ingen grind) |
 | `npm run upprepa -- 20 <fil>` | Kör en testfil 20 gånger och räknar röda körningar                |
 | `npm run logg -- <sökord>`    | Söker i loggarna i incident/ och visar träffarna i tidsordning    |
 | `npm run matning -- 3`        | Kör uppgifterna i matning/uppgifter.json 3 gånger med Claude Code |

@@ -2,6 +2,10 @@
 
 Förväntade resultat kommer från US-1 i `krav/user-stories.md` och från felkoderna i `openapi.yaml`, som är en del av kontraktet. I kolumnen Varför står ibland hur koden beter sig i dag, men bara för att bedöma sannolikheten.
 
+## Dokumentstatus
+
+Detta är den ursprungliga testplanen för US-1. Status för implementerade tester och senare ändringar finns i docs/teststrategi.md och docs/testresultat-fore-efter.md. 
+
 ## Risker
 
 S = sannolikhet, K = konsekvens, båda 1–3. Riskvärde = S × K (1–9). Prio 1 är högst. Vid lika riskvärde går högst K först, och därefter lägst id.
