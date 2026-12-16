@@ -4,7 +4,7 @@ Förväntade resultat kommer från US-1 i `krav/user-stories.md` och från felko
 
 ## Dokumentstatus
 
-Detta är den ursprungliga testplanen för US-1. Status för implementerade tester och senare ändringar finns i docs/teststrategi.md och docs/testresultat-fore-efter.md. 
+Detta är den ursprungliga testplanen för US-1. Status för implementerade tester och senare ändringar finns i `docs/teststrategi.md` och `docs/testresultat-fore-efter.md`. 
 
 ## Risker
 
