@@ -32,29 +32,37 @@ Matrisen tar med alla risker från de fyra planerna som har riskvärde 6 eller h
 
 Kolumnen Grundfel visar risker som har samma orsak i flera användarberättelser (se 2.1).
 
-| Prio | Id | Kategori | Risk: vad kan gå fel | Drabbar | Hur det märks | S | K | Värde | Grundfel | Källa |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | US1-R1 | Teknik | Bryttiden räknas som måndag 00:00 UTC i stället för söndag 23.59 svensk tid | Kund och kök | Beställningar tas emot upp till 1 h (vintertid) eller 2 h (sommartid) efter bryttiden. Kunden betalar för en kasse som kanske inte packas. | 3 | 3 | 9 | G1 | testplan-us1, R1 |
-| 2 | US1-R2 | Teknik | Ett fel i aviseringstjänsten får hela servern att stanna | Alla kunder | API:et slutar svara för alla tills servern startas om | 3 | 3 | 9 | G2 | testplan-us1, R2 |
-| 3 | US1-R5 | Användning | Webbformuläret registrerar en ny kund vid varje beställning | Kunder som beställer igen eller försöker igen | Andra beställningen stoppas med `EPOST_FINNS`. Ett nytt försök efter `BETALTJANST_SVARAR_INTE` stoppas på samma sätt. | 3 | 3 | 9 | – | testplan-us1, R5 |
-| 4 | US1-R8 | Säkerhet | Vem som helst kan beställa i en annan kunds namn | Kund | Pengar dras från någon annans konto | 3 | 3 | 9 | G3 | testplan-us1, R8 |
-| 5 | US2-R1 | Data | Momsen räknas som 12 % av beloppet, inte som momsdelen av ett pris inklusive moms | Kund och bokföring | Kvittot visar för hög moms, 72,96 kr i stället för 65,14 kr för en vegokasse med frakt. Momsredovisningen blir fel. | 3 | 3 | 9 | – | testplan-us2, R1 |
-| 6 | US3-R2 | Teknik | Etiketten kraschar eller blir fel för namn som inte består av "förnamn efternamn" | Kund och packeri | 500 vid utskrift, eller ingen eller fel etikett, och kassen kan hamna fel | 3 | 3 | 9 | – | testplan-us3, R2 |
-| 7 | US3-R7 | Säkerhet | Allergier och kontaktuppgifter kan läsas av vem som helst via `GET /kunder/{id}` | Kund | Hälsodata läcker, vilket bryter mot AK5 och sannolikt GDPR | 3 | 3 | 9 | G3 | testplan-us3, R7 |
-| 8 | US4-R1 | Teknik | Bryttiden räknas som måndag 00:00 UTC i stället för söndag 23.59 svensk tid, vid avbokning | Kund och kök | Avbokning godtas upp till 1 h (vintertid) eller 2 h (sommartid) efter bryttiden. Kassen kan redan finnas på plocklistan när pengarna betalas tillbaka. | 3 | 3 | 9 | G1 | testplan-us4, R1 |
-| 9 | US4-R3 | Säkerhet | Vem som helst kan avboka någon annans beställning | Kund | Kundens kasse uteblir utan att kunden har bett om det | 3 | 3 | 9 | G3 | testplan-us4, R3 |
-| 10 | US4-R6 | Teknik | Ett fel i aviseringstjänsten vid avbokning får hela servern att stanna | Alla kunder | API:et slutar svara tills servern startas om | 3 | 3 | 9 | G2 | testplan-us4, R6 |
-| 11 | US1-R4 | Data | Kunden debiteras två gånger, eller debiteras utan att få någon beställning | Kund | Dubbel dragning efter ett dubbelklick, eller dragning utan beställning | 2 | 3 | 6 | G4 (delvis) | testplan-us1, R4 |
-| 12 | US2-R14 | Data (extern) | Momssatsen ändras utanför projektet, och kravets 12 % slutar gälla | Kund och bokföring | Fel moms på alla kvitton | 2 | 3 | 6 | – | testplan-us2, R14 |
-| 13 | US3-R5 | Data | Gränsen för leveransområdet (10–19) blir fel | Kund och verksamhet | Kunder utanför området godkänns, eller kunder inom området avvisas | 2 | 3 | 6 | – | testplan-us3, R5 |
-| 14 | US3-R11 | Teknik | Trasig eller oväntad JSON, t.ex. `allergier` som sträng, ger 500 eller tappar data utan att säga till | Klient och kund | Allergier försvinner, och kunden får fel kasse | 2 | 3 | 6 | – | testplan-us3, R11 |
-| 15 | US4-R2 | Data | Två avbokningar samtidigt, t.ex. ett dubbelklick, ger två återbetalningar | Verksamhet | Kunden får tillbaka beloppet två gånger | 2 | 3 | 6 | G5 | testplan-us4, R2 |
-| 16 | US4-R5 | Data | Återbetalningen går igenom men svaret försvinner, så beställningen står kvar som `BETALD` | Verksamhet och kök | Kassen packas fast pengarna är återbetalade, och en ny avbokning betalar tillbaka igen | 2 | 3 | 6 | G4 | testplan-us4, R5 |
-| 17 | US2-R2 | Data | Fri frakt gäller först över 800 kr, inte vid exakt 800 kr | Kund | Två snabbkassar (800 kr) kostar 859 kr i stället för 800 kr | 3 | 2 | 6 | – | testplan-us2, R2 |
-| 18 | US2-R4 | Säkerhet | `VALKOMMEN20` kan användas igen med ett nytt konto och en annan e-postadress | Verksamhet | 20 % rabatt på varje beställning | 3 | 2 | 6 | – | testplan-us2, R4 |
-| 19 | US2-R8 | Användning | Kunden ser inte totalpris, rabatt och frakt förrän efter betalningen | Kund | Kunden betalar utan att veta summan | 3 | 2 | 6 | – | testplan-us2, R8 |
-| 20 | US3-R1 | Teknik | Fel HTTP-status för `EPOST_FINNS` (kontraktet säger 409) | Klienter som läser status | Klienten tolkar svaret som felaktig indata i stället för att adressen redan finns | 3 | 2 | 6 | – | testplan-us3, R1 |
-| 21 | US3-R4 | Data | Postnummer som skrivs med mellanslag (`114 55`) avvisas | Ny kund | Kunden får `OGILTIGT_POSTNUMMER` för ett postnummer som är rätt, och registreringen avbryts | 3 | 2 | 6 | – | testplan-us3, R4 |
+**Kolumnen Ursprung** visar vem som tog upp risken:
+- **Agenten** betyder att agenten tog fram risken vid testplaneringen den 15 december 2026 ur kraven, kontraktet och koden. Planerna skapades i den sessionen (`sessionslogg/2026-12-15.md`).
+- **Incident** betyder att risken har inträffat i drift och rapporterats av verksamheten. Det gäller bara US1-R1 (`docs/incident.md`).
+- **Ingen risk är belagd som framförd av verksamheten** före incidenten. Det finns inget underlag i repot för det. Frågorna till verksamheten i avsnitt 5 är obesvarade.
+- Riskerna utgår från verksamhetens krav i `krav/user-stories.md`, men kraven pekar inte själva ut några risker.
+
+Se 2.2 för hur riskerna har prövats på nytt efter incidenten.
+
+| Prio | Id | Kategori | Risk: vad kan gå fel | Drabbar | Hur det märks | S | K | Värde | Grundfel | Källa | Ursprung |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | US1-R1 | Teknik | Bryttiden räknas som måndag 00:00 UTC i stället för söndag 23.59 svensk tid | Kund och kök | Beställningar tas emot upp till 1 h (vintertid) eller 2 h (sommartid) efter bryttiden. Kunden betalar för en kasse som kanske inte packas. | 3 | 3 | 9 | G1 | testplan-us1, R1 | Agenten och incident: agenten 15 dec. Inträffade i drift natten mot 9 nov 2026 (incident v46, larm från kundtjänst), kopplad till risken 16 dec. |
+| 2 | US1-R2 | Teknik | Ett fel i aviseringstjänsten får hela servern att stanna | Alla kunder | API:et slutar svara för alla tills servern startas om | 3 | 3 | 9 | G2 | testplan-us1, R2 | Agenten |
+| 3 | US1-R5 | Användning | Webbformuläret registrerar en ny kund vid varje beställning | Kunder som beställer igen eller försöker igen | Andra beställningen stoppas med `EPOST_FINNS`. Ett nytt försök efter `BETALTJANST_SVARAR_INTE` stoppas på samma sätt. | 3 | 3 | 9 | – | testplan-us1, R5 | Agenten |
+| 4 | US1-R8 | Säkerhet | Vem som helst kan beställa i en annan kunds namn | Kund | Pengar dras från någon annans konto | 3 | 3 | 9 | G3 | testplan-us1, R8 | Agenten |
+| 5 | US2-R1 | Data | Momsen räknas som 12 % av beloppet, inte som momsdelen av ett pris inklusive moms | Kund och bokföring | Kvittot visar för hög moms, 72,96 kr i stället för 65,14 kr för en vegokasse med frakt. Momsredovisningen blir fel. | 3 | 3 | 9 | – | testplan-us2, R1 | Agenten |
+| 6 | US3-R2 | Teknik | Etiketten kraschar eller blir fel för namn som inte består av "förnamn efternamn" | Kund och packeri | 500 vid utskrift, eller ingen eller fel etikett, och kassen kan hamna fel | 3 | 3 | 9 | – | testplan-us3, R2 | Agenten |
+| 7 | US3-R7 | Säkerhet | Allergier och kontaktuppgifter kan läsas av vem som helst via `GET /kunder/{id}` | Kund | Hälsodata läcker, vilket bryter mot AK5 och sannolikt GDPR | 3 | 3 | 9 | G3 | testplan-us3, R7 | Agenten |
+| 8 | US4-R1 | Teknik | Bryttiden räknas som måndag 00:00 UTC i stället för söndag 23.59 svensk tid, vid avbokning | Kund och kök | Avbokning godtas upp till 1 h (vintertid) eller 2 h (sommartid) efter bryttiden. Kassen kan redan finnas på plocklistan när pengarna betalas tillbaka. | 3 | 3 | 9 | G1 | testplan-us4, R1 | Agenten. Samma grundfel (G1) som incidenten, men incidenten gällde beställning. Avbokning efter bryttid är inte observerad i drift. |
+| 9 | US4-R3 | Säkerhet | Vem som helst kan avboka någon annans beställning | Kund | Kundens kasse uteblir utan att kunden har bett om det | 3 | 3 | 9 | G3 | testplan-us4, R3 | Agenten |
+| 10 | US4-R6 | Teknik | Ett fel i aviseringstjänsten vid avbokning får hela servern att stanna | Alla kunder | API:et slutar svara tills servern startas om | 3 | 3 | 9 | G2 | testplan-us4, R6 | Agenten |
+| 11 | US1-R4 | Data | Kunden debiteras två gånger, eller debiteras utan att få någon beställning | Kund | Dubbel dragning efter ett dubbelklick, eller dragning utan beställning | 2 | 3 | 6 | G4 (delvis) | testplan-us1, R4 | Agenten |
+| 12 | US2-R14 | Data (extern) | Momssatsen ändras utanför projektet, och kravets 12 % slutar gälla | Kund och bokföring | Fel moms på alla kvitton | 2 | 3 | 6 | – | testplan-us2, R14 | Agenten. Planen nämner ett regeringsförslag om sänkt matmoms, men källa saknas i repot. |
+| 13 | US3-R5 | Data | Gränsen för leveransområdet (10–19) blir fel | Kund och verksamhet | Kunder utanför området godkänns, eller kunder inom området avvisas | 2 | 3 | 6 | – | testplan-us3, R5 | Agenten |
+| 14 | US3-R11 | Teknik | Trasig eller oväntad JSON, t.ex. `allergier` som sträng, ger 500 eller tappar data utan att säga till | Klient och kund | Allergier försvinner, och kunden får fel kasse | 2 | 3 | 6 | – | testplan-us3, R11 | Agenten |
+| 15 | US4-R2 | Data | Två avbokningar samtidigt, t.ex. ett dubbelklick, ger två återbetalningar | Verksamhet | Kunden får tillbaka beloppet två gånger | 2 | 3 | 6 | G5 | testplan-us4, R2 | Agenten |
+| 16 | US4-R5 | Data | Återbetalningen går igenom men svaret försvinner, så beställningen står kvar som `BETALD` | Verksamhet och kök | Kassen packas fast pengarna är återbetalade, och en ny avbokning betalar tillbaka igen | 2 | 3 | 6 | G4 | testplan-us4, R5 | Agenten |
+| 17 | US2-R2 | Data | Fri frakt gäller först över 800 kr, inte vid exakt 800 kr | Kund | Två snabbkassar (800 kr) kostar 859 kr i stället för 800 kr | 3 | 2 | 6 | – | testplan-us2, R2 | Agenten |
+| 18 | US2-R4 | Säkerhet | `VALKOMMEN20` kan användas igen med ett nytt konto och en annan e-postadress | Verksamhet | 20 % rabatt på varje beställning | 3 | 2 | 6 | – | testplan-us2, R4 | Agenten |
+| 19 | US2-R8 | Användning | Kunden ser inte totalpris, rabatt och frakt förrän efter betalningen | Kund | Kunden betalar utan att veta summan | 3 | 2 | 6 | – | testplan-us2, R8 | Agenten |
+| 20 | US3-R1 | Teknik | Fel HTTP-status för `EPOST_FINNS` (kontraktet säger 409) | Klienter som läser status | Klienten tolkar svaret som felaktig indata i stället för att adressen redan finns | 3 | 2 | 6 | – | testplan-us3, R1 | Agenten |
+| 21 | US3-R4 | Data | Postnummer som skrivs med mellanslag (`114 55`) avvisas | Ny kund | Kunden får `OGILTIGT_POSTNUMMER` för ett postnummer som är rätt, och registreringen avbryts | 3 | 2 | 6 | – | testplan-us3, R4 | Agenten |
 
 ### 2.1 Grundfel som återkommer i flera användarberättelser
 
@@ -90,6 +98,20 @@ Ett grundfel är en gemensam **orsak**. Risker som bara har liknande följder, t
 - US2-R4 gäller en helt annan e-postadress, och det kan ingen jämförelse av adresser fånga.
 
 De två riskerna har därför inget gemensamt grundfel. Frågorna SF17 och SF27 hänger ihop.
+
+### 2.2 Omprövning efter incidenten, 18 december 2026
+
+US1-R1, US4-R1 och US2-R3 prövades på nytt mot det som `docs/incident.md` dokumenterar. Inget riskvärde ändrades. Underlaget räcker inte för att höja eller sänka någon av dem.
+
+| Risk | S × K före | S × K efter | Underlag | Motivering |
+|---|---|---|---|---|
+| US1-R1, bryttiden i UTC vid beställning | 3 × 3 = 9 | 3 × 3 = 9, prio 1 | Incidenten natten mot 9 november 2026: sju kunder debiterades 7 916,00 kr för kassar som inte packades (`docs/incident.md`, avsnitt 1) | **K = 3 är bekräftad** av incidenten. **S = 3 står kvar:** rättningen finns på `main`, men enligt incidentrapporten finns inget underlag för att den är driftsatt. Värdet är redan det högsta möjliga. |
+| US4-R1, bryttiden i UTC vid avbokning | 3 × 3 = 9 | 3 × 3 = 9, prio 8 | Samma grundfel (G1) och samma rättning som US1-R1 | Incidenten gällde inte avbokning. Det finns inget underlag för att ändra S eller K. |
+| US2-R3, rabattkoder går ut vid midnatt UTC | 3 × 1 = 3 | 3 × 1 = 3, utanför matrisen | `docs/incident.md`, avsnitt 9 | **K = 1 står kvar:** den dokumenterade skadan är rabatt som inte skulle ha getts, en till två timmar efter sista giltiga dag, inte uteblivna kassar. Ingen användare har rapporterat felet, och om `SOMMAR15` användes efter sista dagen är okänt. **S = 3 står kvar:** felet är rättat i arbetskopian den 18 december men inte committat eller driftsatt. |
+
+**US2-R3 testas trots värdet.** Testfallen US2-T19–T23 skrevs den 18 december i `tests/enhet/rabattkod-giltighet.test.ts`. Skälet var att felet har samma typ av orsak som incidenten, inte att riskvärdet ändrades. Incidentrapporten visar att det låga värdet var en av orsakerna till att testerna inte hade skrivits (`docs/incident.md`, avsnitt 9, "Fem varför").
+
+**Öppen fråga till verksamheten:** om en risk med samma typ av orsak som en inträffad incident ska testas oavsett riskvärde. Det är inte beslutat.
 
 ## 3. Prioriterade testfall
 
@@ -274,6 +296,8 @@ Avgränsningarna bygger på riskvärdet och på det som står i testplanerna. Te
 | 4 | US1-R3, US1-R6, US1-R10, US3-R3, US3-R10, US3-R12, US4-R4, US4-R9 |
 | 3 | US1-R13, US2-R3, US2-R12, US3-R6, US3-R8, US3-R9, US3-R13, US4-R7, US4-R8, US4-R13 |
 
+US2-R3 är ändå testad sedan 18 december 2026 (se 2.2).
+
 **4. Sju risker har riskvärde 3 men konsekvens 3.** Testplanerna säger att fyra av dem redan är testade. De befintliga testerna i `tests/` har granskats mot planernas testfall.
 
 Körningar:
@@ -436,6 +460,21 @@ Alla nivåer var gröna. Enhetsnivån har sex nya skrivna tester jämfört med t
 
 Alla nivåer var gröna. Jämfört med den tidigare mätningen har enhetsnivån två nya skrivna tester och två nya körda testfall, alla i `tests/enhet/etikett-antagande.test.ts`. `npm test` kör 516 testfall (510 + 6).
 
+**Kontroll 18 december 2026** med `npm run fordelning`, utan `--tid`. Körtiden mättes alltså inte. Tabellerna ovan står kvar som tidigare mätningar. Mätningen gäller arbetskopian, som har tre testfiler som inte är incheckade. Kolumnen "Incheckat" visar samma mått för incheckningen `a26b365`, räknat per fil med verktygets definition (rader som börjar med `test(`).
+
+| Nivå | Skrivna tester | Andel | Körda testfall | Incheckat: skrivna tester | Incheckat: andel |
+|---|---|---|---|---|---|
+| Enhet | 40 | 69 % | 523 | 31 | 63 % |
+| Integration | 6 | 10 % | 6 | 6 | 12 % |
+| E2E | 12 | 21 % | 12 | 12 | 24 % |
+| **Totalt** | **58** | | **541** | **49** | |
+
+Skillnaden mot mätningen kl. 16:06 finns bara på enhetsnivån:
+- **4 skrivna tester och 4 körda testfall** i `tests/enhet/pris-mutanter.test.ts`. Filen är incheckad i `a26b365` men kom till efter mätningen kl. 16:06.
+- **9 skrivna tester och 9 körda testfall** i tre filer som inte är incheckade: `incident-w46.test.ts` (3), `incident-k2764.test.ts` (1) och `rabattkod-giltighet.test.ts` (5). De hör till utredningen i `docs/incident.md`.
+
+Andelarna är avrundade och summerar till 100 % för arbetskopian och till 99 % för incheckningen. `npm test` kör 529 testfall i arbetskopian (523 + 6). Inga rader med `it(`, `test.skip(`, `test.only(` eller `test.each(` finns på de tre nivåerna.
+
 Körtiden gäller hela npm-skriptet, alltså också start av testverktyget och, för e2e, servern. Den varierar mellan körningar och mellan datorer. Mätningen gjordes lokalt med Node v24.19.0, medan CI kör Node 22, så tiderna i CI kan skilja sig.
 
 **Täckning av kontraktet på integrationsnivå:**
@@ -444,7 +483,7 @@ Körtiden gäller hela npm-skriptet, alltså också start av testverktyget och, 
 - `POST /kunder` täcks för 201 och 400 men inte för 409. Koden svarar 400 för `EPOST_FINNS` (`src/kunder.ts`), men `openapi.yaml` säger 409. Det är risk US3-R1 och testfall US3-T16. Testet läggs till när koden har rättats.
 - Övriga svar i kontraktet har inget integrationstest ännu.
 
-**Bedömning av fördelningen.** E2e-testerna är för många jämfört med integrationstesterna. Den 16 december 2026 togs två redundanta pristester bort ur e2e (se 3.1). Därefter var fördelningen 19 enhetstester, 6 integrationstester och 12 e2e-tester. Efter Arbete 3 är den 25, 6 och 12 skrivna tester (se nulägestabellen), och efter testerna för US3-T28 och US3-T29 är den 27, 6 och 12 (se den aktuella mätningen). Andelen e2e minskar ytterligare när tre av felmeddelandetesterna i e2e har ersatts på integrationsnivå och sedan tagits bort (se 3.1). Integrationsnivån behöver fler tester från avsnitt 3, till exempel US1-T12, US4-T10 och US1-T18.
+**Bedömning av fördelningen.** E2e-testerna är för många jämfört med integrationstesterna. Den 16 december 2026 togs två redundanta pristester bort ur e2e (se 3.1). Därefter var fördelningen 19 enhetstester, 6 integrationstester och 12 e2e-tester. Efter Arbete 3 är den 25, 6 och 12 skrivna tester (se nulägestabellen), och efter testerna för US3-T28 och US3-T29 är den 27, 6 och 12 (se den aktuella mätningen). Vid kontrollen den 18 december är den 31, 6 och 12 i incheckningen `a26b365`, och 40, 6 och 12 i arbetskopian med de tre testfilerna som inte är incheckade. Andelen e2e minskar ytterligare när tre av felmeddelandetesterna i e2e har ersatts på integrationsnivå och sedan tagits bort (se 3.1). Integrationsnivån behöver fler tester från avsnitt 3, till exempel US1-T12, US4-T10 och US1-T18.
 
 **Testgrindar.** Grindarna finns i `.github/workflows/test.yml`. Ordningen bygger på körtid: de snabbaste testerna körs först och stoppar tidigt, och de dyraste körs sist.
 

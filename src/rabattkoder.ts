@@ -1,4 +1,5 @@
 import { Fel } from './fel';
+import { svenskMidnatt } from './svensktid';
 
 export type Rabattkod = {
   kod: string;
@@ -30,8 +31,13 @@ export function rabattprocent(
   if (!rabattkod) throw new Fel('OKAND_RABATTKOD', 400);
 
   if (rabattkod.giltigTill !== undefined) {
-    const sistaStund = new Date(`${rabattkod.giltigTill}T23:59:59.999Z`);
-    if (nu.getTime() > sistaStund.getTime()) throw new Fel('RABATTKOD_UTGANGEN', 400);
+    // Koden gäller till och med sista giltiga dag i svensk tid och går ut vid
+    // midnatt mot nästa dag, både vintertid och sommartid.
+    const nastaDag = new Date(`${rabattkod.giltigTill}T00:00:00Z`);
+    nastaDag.setUTCDate(nastaDag.getUTCDate() + 1);
+    if (nu.getTime() >= svenskMidnatt(nastaDag).getTime()) {
+      throw new Fel('RABATTKOD_UTGANGEN', 400);
+    }
   }
   if (rabattkod.baraForstaBestallningen && tidigareBestallningar > 0) {
     throw new Fel('RABATTKOD_BARA_FORSTA', 400);

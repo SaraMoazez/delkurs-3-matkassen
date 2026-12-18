@@ -1,4 +1,5 @@
 import { Fel } from './fel';
+import { svenskMidnatt } from './svensktid';
 
 // En leveransvecka skrivs som ISO-vecka, till exempel "2026-W46".
 // Kassarna levereras på tisdagen i leveransveckan.
@@ -32,32 +33,6 @@ export function isoVecka(datum: Date): string {
   return `${dag.getUTCFullYear()}-W${String(nummer).padStart(2, '0')}`;
 }
 
-const SVENSK_TID = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Europe/Stockholm',
-  hourCycle: 'h23',
-  year: 'numeric',
-  month: 'numeric',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: 'numeric',
-  second: 'numeric',
-});
-
-/** Hur många millisekunder svensk tid ligger före UTC vid ett visst ögonblick. */
-function svenskTidsskillnadMs(ogonblick: Date): number {
-  const delar = SVENSK_TID.formatToParts(ogonblick);
-  const del = (typ: string) => Number(delar.find((d) => d.type === typ)?.value);
-  const somUtc = Date.UTC(
-    del('year'),
-    del('month') - 1,
-    del('day'),
-    del('hour'),
-    del('minute'),
-    del('second'),
-  );
-  return somUtc - Math.floor(ogonblick.getTime() / 1000) * 1000;
-}
-
 /**
  * Bryttiden för en leveransvecka: sista stund att beställa eller avboka.
  * Efter bryttiden skapas plocklistan och köket börjar packa.
@@ -65,10 +40,7 @@ function svenskTidsskillnadMs(ogonblick: Date): number {
  * mot måndagen i leveransveckan, både vintertid och sommartid.
  */
 export function bryttid(vecka: string): Date {
-  const mandagUtc = mandagIVecka(vecka);
-  // Sommartid börjar och slutar natten mot en söndag, aldrig vid midnatt mot en
-  // måndag, så tidsskillnaden vid måndagens midnatt i UTC är densamma som vid svensk midnatt.
-  return new Date(mandagUtc.getTime() - svenskTidsskillnadMs(mandagUtc));
+  return svenskMidnatt(mandagIVecka(vecka));
 }
 
 export function arForeBryttid(nu: Date, vecka: string): boolean {
